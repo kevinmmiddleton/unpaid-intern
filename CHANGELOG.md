@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.10
+
+Ready for Anthropic's Claude plugin directory. Nothing changes in how your intern works.
+
+- **Listing details:** the plugin now names its icon, its home page, where to get help (GitHub issues), and its [privacy policy](https://middleton.io/unpaid-intern/privacy.html).
+- **Where does my data go?** The FAQ answer links the privacy policy and says where the five listed connectors come from.
+
 ## 1.3.9
 
 Fixes from a Windows test of 1.3.8 in the ChatGPT app's Codex.

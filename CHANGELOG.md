@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.12
+
+The Claude plugin directory edition names connectors in Claude's connector directory, and nothing else. Nothing changes in the full plugin.
+
+- **Directory edition only:** the directory refused 1.3.11 because its text told Claude or you to add connectors the plugin doesn't list. The tool catalog, the connector and error guides, the stack playbooks, and `/connect` now point only to connectors in Claude's connector directory, by name: no web addresses, no custom connectors, and no Claude Code connector settings file. Tools that aren't in the directory yet say so and use the fallback (exports, pasting, dropping files).
+- **The full plugin keeps its custom-connector steps and addresses,** for Claude Code, Codex, and the `.plugin` download.
+- `tools/build.py --test` now fails if the directory edition names an address or a way to add a connector the plugin doesn't declare.
+
 ## 1.3.11
 
 A Claude plugin directory edition, in its own folder. Nothing changes in how your intern works.

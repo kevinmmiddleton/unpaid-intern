@@ -8,7 +8,7 @@ Contents
 - What belongs in the workspace
 - Using them in the daily commands
 
-Checked against vendor documentation in October 2026. Prefer Claude's connector directory over hand-typed URLs.
+Checked against vendor documentation in October 2026. Connect tools from Claude's connector directory.
 
 ## Handle with care
 
@@ -16,7 +16,7 @@ These systems hold customer records, contact details, deal values, and ticket co
 
 - **Read-only first.** Use a read-only server or scope when one exists. Otherwise set every write tool to blocked or needs approval.
 - **Records stay in the source system.** Account names, your own notes, and agreed next steps are fine where policy allows. Individuals' contact details, ticket bodies, contract values, and account numbers stay in the CRM or support tool: redact them to tokens such as `[CONTACT-REDACTED]` or `[ACCOUNT-NUMBER-REDACTED]` and link to the record instead.
-- **Use the regional endpoint** if the company's data must stay in a region.
+- **Use the regional connector** if the company's data must stay in a region.
 - **Check the company's AI policy specifically for customer data.** Many policies allow AI for internal notes and ban it for customer records.
 
 ## Routes at a glance
@@ -26,7 +26,7 @@ These systems hold customer records, contact details, deal values, and ticket co
 | Salesforce | Yes (in directory) | Yes: a reads-only server | Admin turns on the MCP service and each server, and creates the client app | Scheduled report emails |
 | HubSpot | Yes (in directory) | No switch; uses the user's own HubSpot permissions | Custom setups need an auth app | Saved views, report emails |
 | Gong | Yes | Read-only by design (answers and briefs, not raw transcripts) | Technical admin; uses Gong credits | Call brief emails |
-| Intercom | Yes (in directory), with an EU endpoint | Writes limited to internal notes and articles | User consent | Exports |
+| Intercom | Yes (in directory), with an EU connector | Writes limited to internal notes and articles | User consent | Exports |
 | ServiceNow | Yes, built per instance by an admin | Admin chooses the tools | Plugin, Now Assist, admin role | Report emails |
 | Freshdesk | Yes (API key only, not web login) | No read-only mode | Growth plan or higher | Exports |
 | Freshservice | Yes (in directory) | Set per-tool approval in Claude | Plan action limits | Report emails |
@@ -39,7 +39,7 @@ These systems hold customer records, contact details, deal values, and ticket co
 - **Gong:** returns summaries and answers rather than raw transcripts, and excludes private calls. Good for `/prep` on an account.
 - **ServiceNow:** every instance is different. The admin decides which tools exist, so ask them what is exposed before relying on it.
 - **Freshdesk:** needs an API key, which many "web login only" companies will not issue. Treat it as an admin request.
-- **Zendesk:** an endpoint may respond, but there is no public documentation or announcement. Do not recommend it until Zendesk documents it.
+- **Zendesk:** a connector may exist, but there is no public documentation or announcement. Do not recommend it until Zendesk documents it.
 
 ## What belongs in the workspace
 

@@ -1,3 +1,3 @@
-# Directory edition
+# Directory edition: connectors by name
 
-New in 1.3.11: a `directory/` folder with a Markdown-only edition of Unpaid Intern for Anthropic's Claude plugin directory, which takes hooks and scripts only from verified publishers. It's built from this plugin's sources. Nothing changes in the full plugin or how your intern works.
+New in 1.3.12: the Claude plugin directory edition points only to connectors in Claude's connector directory, by name, with no web addresses or custom connectors, so it meets the directory's rules for publishers that aren't verified. Nothing changes in the full plugin or how your intern works.

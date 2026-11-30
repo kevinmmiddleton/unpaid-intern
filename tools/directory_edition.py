@@ -112,6 +112,9 @@ def files() -> dict[str, bytes]:
         name = TEMPLATE_RENAMES.get(rel, rel)
         text = _common(_edit(p.read_text(encoding="utf-8"), f"templates/{rel}", TEMPLATE_EDITS.get(rel, ())))
         put(f"skills/unpaid-intern/templates/{name}", text)
+    for rel in list(out):
+        if rel.endswith(".md"):
+            out[rel] = _no_servers(rel, out[rel].decode("utf-8")).encode("utf-8")
     return out
 
 
@@ -284,12 +287,153 @@ def lint(root: Path = OUT) -> list[str]:
         for name, s in json.loads(mcp.read_text(encoding="utf-8")).get("mcpServers", {}).items():
             if "command" in s or not str(s.get("url", "")).startswith("https://"):
                 problems.append(f".mcp.json {name}: needs a fixed https url and no command")
+    problems += lint_servers(root)
     icon = root / man.get("icon", "./missing").lstrip("./")
     if not icon.is_file():
         problems.append("icon missing")
     return problems
 
 
+
+
+# --------------------------------------------------------------------------- no undeclared servers
+# The directory refuses plugin text that tells Claude or the user to add an MCP server the plugin doesn't declare
+# (portal finding DP_TAG_BOUNCE on 1.3.11). This edition names connectors in Claude's connector directory by name only:
+# no web addresses, no custom connectors, no connector settings files. The full edition keeps all of it.
+DECLARED_HOSTS = ("mcp.slack.com", "mcp.atlassian.com", "mcp.notion.com")
+ALLOWED_URL = re.compile(r"https://(github\.com/kevinmmiddleton/|middleton\.io\b|(" + "|".join(re.escape(h) for h in DECLARED_HOSTS) + r")\b)")
+NOT_LISTED = "Not in the directory"
+SERVER_TEXT = [
+    (r"(?i)web address|custom[- ]connector|\bby url\b|added by (url|address)|personal access token|personal token|hand-typed url", "adds a connector by address"),
+    (r"(?i)\b(claude|codex) mcp add\b|\.?mcp\.json|mcpServers", "connector settings file or command"),
+    (r"(?i)localhost|127\.0\.0\.1|\bstdio\b|\bnpx\b|\buvx\b|docker run", "a local server"),
+    (r"(?i)--oauth-client-id|callback URL", "connector setup command"),
+]
+
+POST_EDITS = {
+    "skills/unpaid-intern/connectors/catalog.md": [
+        ("**Add by web address**: Not in the directory. Added by web address as a custom connector. On company Claude plans an Owner usually adds it.",
+         f"**{NOT_LISTED}**: Not in Claude's connector directory yet. This edition doesn't add connectors any other way: use the fallback, or ask IT whether it's coming."),
+        ("A custom connector needs an admin-created Wrike app.", "An admin may need to approve it."),
+    ],
+    "skills/unpaid-intern/references/connectors.md": [
+        ("| 3. Custom connector | The vendor's own remote MCP server, added by URL | URL plus the user's work login; on Team or Enterprise plans an Owner adds it | Auth settings cannot be edited later; remove and re-add |",
+         "| 3. Not in the directory yet | A tool whose connector isn't in Claude's directory | Nothing this edition can set up: use routes 4 to 6, or ask IT | Check the directory again later; new connectors arrive often |"),
+        ("- **Use the regional endpoint** when company data must stay in a region (several analytics and support tools publish separate EU addresses).",
+         "- **Use the regional connector** when company data must stay in a region (several analytics and support tools have separate EU connectors in Claude's directory)."),
+        (" (In Claude Code, the connector file `mcp-json` writes uses Linear's read-only address, which has none.)", ""),
+        ("| Plan | Custom connectors | Notes |", "| Plan | Directory connectors | Notes |"),
+        ("| Free | One | Directory connectors vary by tool |", "| Free | Vary by tool | Some connectors need a paid plan |"),
+        ("| Pro and Max | Add under Customize, then Connectors | Claude in Chrome available |", "| Pro and Max | Connect under Customize, then Connectors | Claude in Chrome available |"),
+        ("| Team | Owners and Primary Owners add; members request and then sign in individually | Owners can turn custom connectors off org-wide |",
+         "| Team | Owners turn connectors on; members request and then sign in individually | Owners can turn connectors off org-wide |"),
+    ],
+    "skills/unpaid-intern/references/troubleshooting.md": [
+        ("| Adding Slack by web address fails with `invalid_client` | Slack does not allow automatic app registration | Use Slack from the connector directory or the plugin, not a hand-added address |",
+         "| Slack sign-in fails with `invalid_client` | Slack does not allow automatic app registration | Use the Slack connector the plugin lists, or Slack from Claude's connector directory |"),
+        ("| They come from Claude's own connectors, not a web address |", "| They come from Claude's own connector directory |"),
+        ("| Need to change how a custom connector signs in | Auth settings cannot be edited after adding | Remove and re-add the connector |\n", ""),
+    ],
+    "skills/unpaid-intern/references/trust-and-safety.md": [
+        ("- The plugin's connector list (`.mcp.json`) names three vendor-run connectors", "- The plugin's connector list names three vendor-run connectors"),
+    ],
+    "skills/unpaid-intern/references/error-decoder.md": [
+        (", and only Owners add custom ones.", "."),
+        ("so adding them by web address, or from a plugin inside Claude Code, fails. | Use the tool from Claude's connector directory instead of adding the address by hand. In Claude Code, connect it on claude.ai with the same account and it shows up in /mcp. In Codex, install the tool's plugin from Codex's own directory (/plugins) if it has one, otherwise use the fallback. If none of these works, an admin creates an app and shares a client ID (in Codex, pass it with `--oauth-client-id`, and give the admin the callback URL Codex prints). |",
+         "so connecting them any other way fails. | Use the tool from Claude's connector directory. In Claude Code, connect it on claude.ai with the same account and it shows up in /mcp. If it isn't in the directory, use the fallback. |"),
+        ("Some tools keep EU or other regional accounts at a different web address. | Use the regional connector or address. the connection steps in `references/by-hand.md` notes regional addresses where they exist. |",
+         "Some tools keep EU or other regional accounts separately. | Use the regional connector from Claude's connector directory if there is one; otherwise use the fallback. |"),
+        ("| That address isn't a connector. The web address points to a normal web page, not the tool's connector. | Remove it and add the tool from the connector directory, or use the address in the connection steps in `references/by-hand.md`. |",
+         "| That isn't a connector: it points to a normal web page. | Remove it and connect the tool from Claude's connector directory instead. |"),
+    ],
+    "skills/unpaid-intern/references/stack-work-management.md": [
+        ("| Custom connector needs an admin-created Wrike app |", "| An admin may need to approve it |"),
+        ("| Coda | Beta (custom connector) | Read-only possible with a scoped token | A Claude Owner may need to add it |", "| Coda | Not in the directory yet | - | - |"),
+    ],
+    "skills/unpaid-intern/references/setup.md": [
+        ("(one click, then by web address, then needs an admin, then no connector yet)", "(one click, then needs an admin, then not in the directory or no connector yet)"),
+    ],
+    "skills/unpaid-intern/references/by-hand.md": [
+        ("| Claude Code connector settings | Give them the catalog's address (read-only address first) and walk them through Claude Code's own steps for adding a connector |",
+         "| Connectors in Claude Code | Connect the tool on claude.ai from Claude's connector directory, with the same Claude account; it then shows up in Claude Code's /mcp |"),
+    ],
+    "skills/unpaid-intern/references/commands.md": [
+        ("7. Claude Code users: the catalog's addresses in `connectors/catalog.md` writes a merge-safe `.mcp.json` using read-only addresses where they exist. If they hit network or certificate errors, offer the error decoder, `references/error-decoder.md`, which tests the network from their own computer.",
+         "7. Claude Code users: connectors they connect on claude.ai from Claude's connector directory, with the same Claude account, show up in Claude Code too. If they hit network or certificate errors, offer the error decoder, `references/error-decoder.md`."),
+    ],
+}
+
+ENDPOINT_WORDS = [
+    ("Prefer Claude's connector directory over hand-typed URLs, and confirm endpoints in vendor docs before relying on them.",
+     "Use Claude's connector directory, and confirm a tool's connector there before relying on it."),
+    ("before relying on any endpoint.", "before relying on any connector."),
+    ("- Prefer the listing in Claude's connector directory over a hand-typed URL.", "- Connect tools from Claude's connector directory."),
+    ("Prefer Claude's connector directory over hand-typed URLs.", "Connect tools from Claude's connector directory."),
+    ("Endpoints in the playbooks were checked", "Connector details in the playbooks were checked"),
+    ("use endpoints that are specific to a company's instance or region", "have connectors that are specific to a company's instance or region"),
+    ("an endpoint may respond, but", "a connector may exist, but"),
+    ("Endpoint documented as `https://mcp.slack.com/mcp`.", "It's also one of the plugin's three listed connectors."),
+    ("**Endpoint:** listed in Claude's directory as Microsoft 365. Use the directory entry rather than a hand-typed URL.",
+     "**Connector:** listed in Claude's directory as Microsoft 365. Connect it from there."),
+    ("| OAuth through registered apps; personal token in Claude Code |", "| OAuth through registered apps |"),
+    ("- GitHub's own docs say Claude's custom-connector screen cannot complete its sign-in flow. In Claude Code, use a fine-grained personal access token if the organization allows them, scoped to the repositories needed and read-only.",
+     "- If GitHub isn't in Claude's connector directory for your account, use notification emails and .diff or .patch links until it is."),
+    ("read-only endpoint", "read-only option"), ("regional endpoints", "regional connectors"), ("regional endpoint", "regional connector"),
+    ("EU endpoint available", "EU connector available"), ("with an EU endpoint", "with an EU connector"), (", EU endpoint |", ", EU connector |"),
+    ("Wrong region endpoint", "Wrong region"),
+]
+
+# vendor endpoints in the stack playbooks: name the connector, not the address
+STACK_LINES = {
+    "skills/unpaid-intern/references/stack-dev-and-tracking.md": "- Connect it from Claude's connector directory if it's listed there; otherwise use the fallback. Prefer read-only access unless the guardrail profile allows writes.",
+}
+
+
+def _catalog_rows(text: str) -> str:
+    """Catalog tables: the Address column says where to connect, never an address; 'Add by web address' becomes NOT_LISTED."""
+    out = []
+    for line in text.split("\n"):
+        cells = line.split("|")
+        if line.startswith("| ") and len(cells) >= 8 and cells[1].strip() not in ("Tool", "---"):
+            route = cells[3].strip()
+            if route == "Add by web address":
+                cells[3] = f" {NOT_LISTED} "
+                route = NOT_LISTED
+            cells[4] = " Claude's directory " if route == "One click" else " - "
+            line = "|".join(cells)
+        elif line.startswith("| Tool | Id | How it connects | Address |"):
+            line = line.replace("| Address |", "| Where to connect |", 1)
+        out.append(line)
+    return "\n".join(out)
+
+
+def _no_servers(rel: str, text: str) -> str:
+    for old, new in POST_EDITS.get(rel, ()):
+        if old not in text:
+            raise SystemExit(f"directory edition: {rel}: no-server edit no longer matches; update tools/directory_edition.py:\n  {old[:160]!r}")
+        text = text.replace(old, new)
+    for old, new in ENDPOINT_WORDS:
+        text = text.replace(old, new)
+    if rel.endswith("connectors/catalog.md"):
+        text = _catalog_rows(text)
+    if rel in STACK_LINES:
+        text = "\n".join(STACK_LINES[rel] if re.search(r"https?://", l) and l.startswith("- ") else l for l in text.split("\n"))
+    return text
+
+
+def lint_servers(root: Path = OUT) -> list[str]:
+    """Plugin text that adds an MCP server the plugin doesn't declare: addresses, custom connectors, settings files, local servers."""
+    problems = []
+    for p in sorted(root.rglob("*.md")):
+        rel = p.relative_to(root).as_posix()
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            for m in re.finditer(r"https?://[^\s)`|>\]]+", line):
+                if not ALLOWED_URL.match(m.group(0)):
+                    problems.append(f"{rel}:{n}: an address the plugin doesn't declare: {m.group(0)}")
+            for pat, why in SERVER_TEXT:
+                if re.search(pat, line):
+                    problems.append(f"{rel}:{n}: {why}: {line.strip()[:140]}")
+    return problems
 
 
 # --------------------------------------------------------------------------- the edits

@@ -451,6 +451,6 @@ Connect another tool, pick up the plan, or fix a tool that will not connect. Nev
 4. When it fails: get the exact message or a screenshot (never passwords or codes), use the error decoder, `references/error-decoder.md`, explain the top match in two lines, mark it `needs-admin` (with the message under "Error I saw") or `failed` in the plan, give the fallback, and move on. Anything that isn't a message an attempt showed is a plain "Note".
 5. Anything blocked goes into one email: the IT email steps in `references/by-hand.md`. The person sends it.
 6. When something new connects, use the tour in `references/what-you-unlock.md` and say in one line what it just unlocked ("`/prep` now reads your Jira tickets too"; in Codex, "prep me for a meeting now reads your Jira tickets too").
-7. Claude Code users: the catalog's addresses in `connectors/catalog.md` writes a merge-safe `.mcp.json` using read-only addresses where they exist. If they hit network or certificate errors, offer the error decoder, `references/error-decoder.md`, which tests the network from their own computer.
+7. Claude Code users: connectors they connect on claude.ai from Claude's connector directory, with the same Claude account, show up in Claude Code too. If they hit network or certificate errors, offer the error decoder, `references/error-decoder.md`.
 
 Full detail: `references/connectors.md` and the stack playbooks.

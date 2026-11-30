@@ -9,11 +9,11 @@ Contents
 - Using them in the daily commands
 - Gotchas
 
-Checked against vendor documentation in October 2026. Prefer Claude's connector directory over hand-typed URLs.
+Checked against vendor documentation in October 2026. Connect tools from Claude's connector directory.
 
 ## Slack
 
-- **Route:** Slack's own remote server, listed in Claude's directory. Endpoint documented as `https://mcp.slack.com/mcp`.
+- **Route:** Slack's own remote server, listed in Claude's directory. It's also one of the plugin's three listed connectors.
 - **Sign-in:** the user's Slack login. A workspace admin must approve the app first. Slack's IP allowlists apply, and actions are audit-logged.
 - **Reads:** search messages, files, users, and channels; read channels, threads, and canvases.
 - **Writes:** send, schedule, and draft messages; create channels; reactions; canvases. Set send tools to need approval, or block them; the default in this skill is read only, with drafts kept in the conversation.
@@ -31,8 +31,8 @@ Checked against vendor documentation in October 2026. Prefer Claude's connector 
 | Airtable | Yes (in directory) | Choose specific bases at sign-in, or a scoped token | Admin can require a pre-approved app | Grid view CSV |
 | Smartsheet | Yes (in directory) | Not documented | Business plan or higher; System Admin toggles AI connectors | Excel or PDF export, scheduled report emails |
 | Trello | Yes (in directory) | Choose workspaces and permissions at sign-in; no permanent delete | Atlassian administration controls | JSON export, email to board |
-| Wrike | Yes (in directory) | Not documented | Custom connector needs an admin-created Wrike app | Excel export, scheduled reports |
-| Coda | Beta (custom connector) | Read-only possible with a scoped token | A Claude Owner may need to add it | CSV export |
+| Wrike | Yes (in directory) | Not documented | An admin may need to approve it | Excel export, scheduled reports |
+| Coda | Not in the directory yet | - | - | CSV export |
 | Basecamp | No hosted server; official tool runs locally | Local tool has a read-only flag | n/a | Email notifications, web |
 
 ## Notes on specific tools
@@ -50,7 +50,7 @@ Checked against vendor documentation in October 2026. Prefer Claude's connector 
 | Figma | Yes (in directory) | Not documented | Seat-based limits: view and collaborator seats get very few calls per month | Export PNG or PDF |
 | Miro | Yes (in directory) | One team per connection | Enterprise admin must enable it | Export PDF, image, or CSV |
 | Canva | Yes (in directory) | Not documented | Team admin on/off switch | Download PDF or PNG |
-| Lucid | Yes (in directory) | Yes, a read-only endpoint | Team and Enterprise admin must enable it | Export PDF or PNG |
+| Lucid | Yes (in directory) | Yes, a read-only option | Team and Enterprise admin must enable it | Export PDF or PNG |
 
 For a second brain these are mostly read sources: pull the decisions, comments, and open questions from a board or file into the project page, and leave the design in the design tool.
 

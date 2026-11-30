@@ -17,7 +17,7 @@ Contents
 - Which playbook to read
 - Keeping this current
 
-Landscape verified in October 2026. Connectors change monthly; confirm against the vendor's docs and Claude's connector directory before relying on any endpoint.
+Landscape verified in October 2026. Connectors change monthly; confirm against the vendor's docs and Claude's connector directory before relying on any connector.
 
 ## The short version
 
@@ -38,7 +38,7 @@ Landscape verified in October 2026. Connectors change monthly; confirm against t
 |---|---|---|---|
 | 1. Paste and drop | Copy text in, or save files to `1-Inbox/` | Nothing | Manual, but always works |
 | 2. Directory connector | A connector listed in Claude's directory (Microsoft 365, Google Workspace, Slack, Atlassian, Notion, and many more) | The user's work login; often a one-time admin approval | Read-only by default for many; check each tool's write settings |
-| 3. Custom connector | The vendor's own remote MCP server, added by URL | URL plus the user's work login; on Team or Enterprise plans an Owner adds it | Auth settings cannot be edited later; remove and re-add |
+| 3. Not in the directory yet | A tool whose connector isn't in Claude's directory | Nothing this edition can set up: use routes 4 to 6, or ask IT | Check the directory again later; new connectors arrive often |
 | 4. Browser route | Claude in Chrome works inside pages the user is already logged into | A paid Claude plan, Chrome, and the extension allowed by IT | Higher prompt-injection risk; admins can block sites; slower |
 | 5. Office add-ins | Claude inside Excel, Word, PowerPoint, and Outlook | Installed from Microsoft's marketplace, sometimes deployed by an admin | Works on the open document, not the whole tenant |
 | 6. Scheduled exports | The tool emails or saves a report into a folder the agent reads | A saved filter, report subscription, or export | Data is as fresh as the schedule; the integration that needs no integration |
@@ -65,10 +65,10 @@ When someone asks whether it can work at all, first give the whole ladder in one
 
 ## Least privilege
 
-- **Use a read-only option when one exists.** Verified examples: Linear and Lucid offer a read-only endpoint; GitHub offers a read-only endpoint; Salesforce has a read-only server; BigQuery has a read-only SQL tool; Pendo and PostHog have read-only modes; Greenhouse starts with read-only scopes; Coda and Stripe support read-only keys.
+- **Use a read-only option when one exists.** Verified examples: Linear and Lucid offer a read-only option; GitHub offers a read-only option; Salesforce has a read-only server; BigQuery has a read-only SQL tool; Pendo and PostHog have read-only modes; Greenhouse starts with read-only scopes; Coda and Stripe support read-only keys.
 - **Otherwise, turn write tools to "Needs approval" or "Blocked"** in Claude's per-tool connector settings. Exact steps: "Locking it down" below.
 - **Pick the narrowest scope at sign-in** when offered: specific Airtable bases, specific Trello workspaces, one Miro team.
-- **Use the regional endpoint** when company data must stay in a region (several analytics and support tools publish separate EU addresses).
+- **Use the regional connector** when company data must stay in a region (several analytics and support tools have separate EU connectors in Claude's directory).
 - **Record what is connected and how** in `Setup/guardrail-profile.md`, with the date.
 
 ## Locking it down
@@ -96,7 +96,7 @@ What to look for in the tools most offices connect (names change, so read the li
 | Jira and Confluence | create, edit, transition, or comment on issues; create or update pages |
 | Notion | create, update, move, or duplicate pages; create comments |
 | Asana, monday.com, ClickUp | create, update, or delete tasks or items; comments |
-| Linear | create, update, and comment tools. (In Claude Code, the connector file `mcp-json` writes uses Linear's read-only address, which has none.) |
+| Linear | create, update, and comment tools. |
 | Box, Dropbox | upload, delete, share |
 
 **In Claude Code:** the per-tool settings on claude.ai do not carry over to Claude Code sessions, so write tools can run without a prompt there. The Unpaid Intern plugin closes that gap with its ask-first hook (see `references/trust-and-safety.md`). Without the plugin, add `permissions.ask` rules for each write tool to `.claude/settings.local.json`, for example `"ask": ["mcp__slack__slack_send_message"]`.
@@ -117,11 +117,11 @@ Then add the row to the Connected tools table in `Setup/guardrail-profile.md`, w
 
 As documented in October 2026; menus may differ as products change.
 
-| Plan | Custom connectors | Notes |
+| Plan | Directory connectors | Notes |
 |---|---|---|
-| Free | One | Directory connectors vary by tool |
-| Pro and Max | Add under Customize, then Connectors | Claude in Chrome available |
-| Team | Owners and Primary Owners add; members request and then sign in individually | Owners can turn custom connectors off org-wide |
+| Free | Vary by tool | Some connectors need a paid plan |
+| Pro and Max | Connect under Customize, then Connectors | Claude in Chrome available |
+| Team | Owners turn connectors on; members request and then sign in individually | Owners can turn connectors off org-wide |
 | Enterprise | Owners or a custom role with that permission | Admins control extensions, skills, and plugins; skill scanning may be on |
 
 Skills need code execution turned on (Free, Pro, Max: in settings; Team and Enterprise: an Owner enables it).
@@ -173,7 +173,7 @@ During daily work: say so in one line, name what is missing, and continue from f
 
 ## Keeping this current
 
-- Prefer the listing in Claude's connector directory over a hand-typed URL.
+- Connect tools from Claude's connector directory.
 - Update `connectors/catalog.json` first, then the playbook. the connection steps in `references/by-hand.md` checks the catalog, and inside the plugin it checks that the plugin's connector list still matches.
-- Endpoints in the playbooks were checked against vendor documentation in October 2026. If one fails, check the vendor's current docs before assuming the user did something wrong.
+- Connector details in the playbooks were checked against vendor documentation in October 2026. If one fails, check the vendor's current docs before assuming the user did something wrong.
 - When a correction is confirmed, update the playbook and note the date.

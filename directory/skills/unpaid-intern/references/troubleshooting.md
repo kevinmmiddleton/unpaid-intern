@@ -32,14 +32,13 @@ Vendor details checked in October 2026. Find the symptom, try the fix, and if it
 | Works in the browser but the connector cannot reach the tool | The tool sits behind a VPN or an IP allowlist; connectors run from Anthropic's cloud | Ask IT to allow the connector, or use exports and the drop folder |
 | Claude Code or Codex: certificate errors such as `SELF_SIGNED_CERT_IN_CHAIN` | The company inspects secure traffic | Ask IT for the root certificate and set `NODE_EXTRA_CA_CERTS` (Claude Code) or `CODEX_CA_CERTIFICATE` (Codex) to its path before starting it; the error decoder, `references/error-decoder.md` confirms |
 | Claude Code: timeouts or `407` | A company proxy is required | Ask IT for the proxy address and set `HTTPS_PROXY`; the error decoder, `references/error-decoder.md` confirms |
-| Adding Slack by web address fails with `invalid_client` | Slack does not allow automatic app registration | Use Slack from the connector directory or the plugin, not a hand-added address |
+| Slack sign-in fails with `invalid_client` | Slack does not allow automatic app registration | Use the Slack connector the plugin lists, or Slack from Claude's connector directory |
 | Claude Code: Asana or Box says it "does not support dynamic client registration" | These tools do not let apps register themselves | Connect it on claude.ai with the same Claude account; it then shows up in `/mcp` |
-| Claude Code: Gmail or Google Calendar shows "not configured" | They come from Claude's own connectors, not a web address | Connect them on claude.ai with the same Claude account; they then show up in `/mcp` |
+| Claude Code: Gmail or Google Calendar shows "not configured" | They come from Claude's own connector directory | Connect them on claude.ai with the same Claude account; they then show up in `/mcp` |
 | The plugin lists tools the user does not use | The plugin pre-lists common connectors | Ignore them; nothing connects until the user signs in |
 | A personal Microsoft account fails | The Microsoft 365 connector supports work and school accounts only | Use the work account |
-| Signed in but results are empty | Wrong region endpoint, missing permission in the tool, or data hidden by policy | Check the region, check that the user can see it in the tool itself, then ask the admin |
+| Signed in but results are empty | Wrong region, missing permission in the tool, or data hidden by policy | Check the region, check that the user can see it in the tool itself, then ask the admin |
 | Worked yesterday, fails today | Expired sign-in, revoked consent, or a usage limit | Reconnect; if many users fail at once, the admin re-runs consent; check vendor usage limits |
-| Need to change how a custom connector signs in | Auth settings cannot be edited after adding | Remove and re-add the connector |
 | OneNote pages show up but cannot be read | Not supported by the connector | Export to PDF or Word and drop it |
 | Gmail attachment contents missing | The connector returns attachment metadata only | Download the attachment and drop it |
 | The tool keeps writing when it should not | Write tools are on | Set them to blocked or needs approval in the connector's tool settings, and update the guardrail profile |

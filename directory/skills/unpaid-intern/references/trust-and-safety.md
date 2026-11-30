@@ -128,4 +128,4 @@ Before installing or running:
 - This edition ships no programs and no hook: only Markdown instructions, templates, an icon, and a connector list. Everything it does, Claude does with its own file tools, inside the workspace folder.
 - Templates contain no instructions to contact anyone or send anything.
 - Nothing in this skill connects to a service on its own. Connectors are added by the user, in their AI tool's settings.
-- The plugin's connector list (`.mcp.json`) names three vendor-run connectors (Slack, Atlassian, Notion) by their public https addresses; nothing reaches them until the person signs in.
+- The plugin's connector list names three vendor-run connectors (Slack, Atlassian, Notion) by their public https addresses; nothing reaches them until the person signs in.

@@ -140,7 +140,7 @@ Every connection job has a plain page:
 | An error message | `references/error-decoder.md` |
 | The IT email | Fill in `Setup/it-request.md` with each blocked tool's admin step and read-only option from the catalog. Never include passwords, codes, or tokens |
 | The tour | `references/what-you-unlock.md`. Write `Setup/my-commands.md` yourself: "Start with these" (four commands that match what they asked for help with and what connected), then the rest of the core eight, then the extras |
-| Claude Code connector settings | Give them the catalog's address (read-only address first) and walk them through Claude Code's own steps for adding a connector |
+| Connectors in Claude Code | Connect the tool on claude.ai from Claude's connector directory, with the same Claude account; it then shows up in Claude Code's /mcp |
 | The network test | Not in this edition. Use the error decoder, and point to the full edition on GitHub if they need the test |
 
 ## Carrying the workspace on the web

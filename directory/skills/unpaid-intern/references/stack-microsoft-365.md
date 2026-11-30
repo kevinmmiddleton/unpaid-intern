@@ -33,7 +33,7 @@ Built by Anthropic. Signs in with the user's Microsoft work account (delegated s
 - **Writes:** off by default. If an admin enables them: draft and send mail, inbox rules, calendar changes, file updates, and Teams posts (each Teams send asks first). Keep them off unless the guardrail profile says otherwise.
 - **Accounts:** work or school accounts only. Personal outlook.com, hotmail.com, and live.com accounts do not work.
 - **Admin steps:** a Global Admin grants consent once for the whole tenant. On Claude Team and Enterprise plans an Owner also adds the connector. Write tools need a second consent plus an org setting.
-- **Endpoint:** listed in Claude's directory as Microsoft 365. Use the directory entry rather than a hand-typed URL.
+- **Connector:** listed in Claude's directory as Microsoft 365. Connect it from there.
 
 ## Microsoft's own servers
 

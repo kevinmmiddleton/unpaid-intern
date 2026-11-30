@@ -12,7 +12,7 @@ Contents
 - Automation bridges
 - Gotchas
 
-Checked against vendor documentation in October 2026. Prefer Claude's connector directory over hand-typed URLs, and confirm endpoints in vendor docs before relying on them.
+Checked against vendor documentation in October 2026. Use Claude's connector directory, and confirm a tool's connector there before relying on it.
 
 ## Meeting platforms
 
@@ -51,10 +51,10 @@ Fallback for any of them: download the transcript and save it to `1-Inbox/`.
 
 | Tool | Route | Read-only or narrowing | Notes |
 |---|---|---|---|
-| Amplitude | Remote server (in directory), EU endpoint available | Can edit content; set writes to need approval | Uses the user's Amplitude permissions |
-| Mixpanel | Remote server (in directory), regional endpoints | Can edit the event dictionary | Org admin enables it for most accounts; reads are not audit-logged |
-| Pendo | Remote server (in directory), regional endpoints | Separate read and write toggles | Subscription admin, then a Claude Owner |
-| PostHog | Remote server (in directory), EU endpoint | Read-only mode, tool filters, pin to one project | Includes session replays and person data: use read-only and avoid replays |
+| Amplitude | Remote server (in directory), EU connector available | Can edit content; set writes to need approval | Uses the user's Amplitude permissions |
+| Mixpanel | Remote server (in directory), regional connectors | Can edit the event dictionary | Org admin enables it for most accounts; reads are not audit-logged |
+| Pendo | Remote server (in directory), regional connectors | Separate read and write toggles | Subscription admin, then a Claude Owner |
+| PostHog | Remote server (in directory), EU connector | Read-only mode, tool filters, pin to one project | Includes session replays and person data: use read-only and avoid replays |
 | Similarweb | Remote server (in directory) | Read | Needs an API key and an API-enabled plan, even through the directory |
 
 Use these for `/prep` and `/project-status` evidence: one number with its source and date, labeled `[stated]`. Never let the agent compute a metric from partial data and present it as the official number.
@@ -107,6 +107,6 @@ Bridges move data through a third party. They need their own approval and their 
 
 ## Gotchas
 
-- Several of these use endpoints that are specific to a company's instance or region. The wrong region returns empty results or breaks data-residency rules.
+- Several of these have connectors that are specific to a company's instance or region. The wrong region returns empty results or breaks data-residency rules.
 - A few tools need an API key even through Claude's directory, which "web login only" companies may not allow.
 - Some tools hide data on purpose (private calls, sensitive activities, blocked transcripts). Missing data is often policy, not a bug.

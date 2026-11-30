@@ -302,7 +302,7 @@ CATALOG_EDITS: list = []
 COMMON: list = []
 # Each edit must still match its source, or the build stops: when a source line changes, update its edit here.
 
-DESCRIPTION = ("Unpaid Intern: a free second brain for work. Turns your meeting transcripts, docs, tickets, and email into a "
+DESCRIPTION = ("A free second brain for work. Turns your meeting transcripts, docs, tickets, and email into a "
                "morning briefing, meeting prep, status updates, and follow-ups with owners and dates, all in plain files you own. "
                "Guided setup, and it works with as much or as little as your company allows, from fully connected to chat only.")
 

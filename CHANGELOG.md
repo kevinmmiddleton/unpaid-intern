@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.11
+
+A Claude plugin directory edition, in its own folder. Nothing changes in how your intern works.
+
+- **New `directory/` folder:** the same intern written entirely as instructions, with no hook and no helper programs, for Anthropic's Claude plugin directory. The directory takes hooks and scripts only from verified publishers, so this edition does the script jobs by hand and keeps the ask-first rule in its instructions. `tools/build.py` builds it from this plugin's sources, and `--check` and `--test` keep it current and within the directory's rules.
+- **Shorter description:** the plugin's description now starts "A free second brain for work" without repeating the name, since listings show the name right above it.
+- **The full plugin is unchanged.** Install from GitHub, Codex, and the ChatGPT app the same way as before. The `.plugin` download leaves the new folder out.
+
 ## 1.3.10
 
 Ready for Anthropic's Claude plugin directory. Nothing changes in how your intern works.

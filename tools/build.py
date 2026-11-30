@@ -32,6 +32,7 @@ SERVER_NAMES = {"google-calendar": "google calendar"}
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hook_rules  # noqa: E402
+import directory_edition  # noqa: E402
 
 
 def mcp_json() -> str:
@@ -141,6 +142,8 @@ def write_derived() -> None:
                 fh.write(text)
             print("wrote", rel)
     run([sys.executable, str(SCRIPTS / "connect.py"), "export-md"])
+    for rel in directory_edition.write():
+        print("directory edition:", rel)
 
 
 def check() -> int:
@@ -150,6 +153,9 @@ def check() -> int:
         print("stale:", rel)
     rc = run([sys.executable, str(SCRIPTS / "connect.py"), "export-md", "--check"])
     version_rc = check_versions()
+    for rel in directory_edition.stale():
+        print("stale: directory/" + rel)
+        bad.append(rel)
     if bad or rc or version_rc:
         print("Run: python3 tools/build.py   (then commit the changes)")
         return 1
@@ -173,8 +179,23 @@ def test() -> int:
     rc |= run([sys.executable, str(SCRIPTS / "connect.py"), "selftest"])
     rc |= hook_rules.selftest()
     rc |= check_frontmatter()
+    rc |= check_directory_edition()
     print("ALL TESTS PASSED" if rc == 0 else "SOME TESTS FAILED")
     return 1 if rc else 0
+
+
+def check_directory_edition() -> int:
+    """directory/ follows the plugin directory's rules for unverified publishers: allowed file types only, no #!, no hooks,
+    no forbidden names, no script or install text. Also no em dashes."""
+    problems = directory_edition.lint()
+    for p in sorted(directory_edition.OUT.rglob("*.md")):
+        if "\u2014" in p.read_text(encoding="utf-8"):
+            problems.append(f"directory/{p.relative_to(directory_edition.OUT).as_posix()} has an em dash")
+    for msg in problems:
+        print("  FAIL ", msg)
+    n = sum(1 for p in directory_edition.OUT.rglob("*") if p.is_file())
+    print(f"directory edition: {n} files, {'ok' if not problems else str(len(problems)) + ' problem(s)'}")
+    return 1 if problems else 0
 
 
 def check_frontmatter() -> int:
@@ -215,7 +236,7 @@ def check_frontmatter() -> int:
 
 # ---------------------------------------------------------------- release files
 
-PLUGIN_EXCLUDE = ("dist/", "tools/", "evals/", ".github/", ".git/", "assets/brand/png/")
+PLUGIN_EXCLUDE = ("dist/", "tools/", "evals/", ".github/", ".git/", "assets/brand/png/", "directory/")
 
 
 def _readme_marketing() -> set:

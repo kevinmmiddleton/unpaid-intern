@@ -1,3 +1,3 @@
-# Directory ready
+# Directory edition
 
-New in 1.3.10: the plugin carries what Anthropic's Claude plugin directory reads for a listing (icon, home page, help link, and a privacy policy), and the FAQ links that privacy policy. Nothing changes in how your intern works.
+New in 1.3.11: a `directory/` folder with a Markdown-only edition of Unpaid Intern for Anthropic's Claude plugin directory, which takes hooks and scripts only from verified publishers. It's built from this plugin's sources. Nothing changes in the full plugin or how your intern works.

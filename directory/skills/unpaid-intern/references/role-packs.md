@@ -138,8 +138,7 @@ Add to any pack:
 
 Anthropic publishes role plugins for Claude and Claude Code. Verified names in October 2026: `product-management`, `engineering`, `sales`, `customer-support`, `marketing`, `operations`, `finance`, `legal`, `human-resources`, `data`, `design`, `productivity`, and `enterprise-search`. Useful general skills include the built-in document skills (Word, Excel, PowerPoint, PDF), `skill-creator`, `internal-comms`, and `doc-coauthoring`.
 
-- In Claude: Customize, then Plugins, then browse or add a marketplace.
-- In Claude Code: open the plugin menu (`/plugin`), add Anthropic's `knowledge-work-plugins` marketplace, and pick the role plugin there.
+- In Claude or Claude Code, open the plugins area, find Anthropic's knowledge-work plugins, and pick the role plugin there.
 
 How they fit: this skill is the memory and the daily loop; role plugins are specialist procedures. Let a role plugin draft the forecast or the contract review; let this skill log the decision and the follow-ups.
 

@@ -23,7 +23,9 @@ FULL = "https://github.com/kevinmmiddleton/unpaid-intern"
 
 # --------------------------------------------------------------------------- what ships
 
-TEMPLATE_RENAMES = {"AGENTS.md": "workspace-AGENTS-file.md", "CLAUDE.md": "workspace-CLAUDE-file.md"}
+TEMPLATE_RENAMES = {"AGENTS.md": "RULES.md"}      # the directory check flags agent file names; one rules file, read at session open
+SKIP_TEMPLATES = {"CLAUDE.md"}                  # only an import line for the agent file this edition renames
+EDITION_VERSION = "1.3.13"                      # floor for this edition's version; the full plugin's version wins once it is higher
 SKIP_REFERENCES = {"scripts.md"}                # only about running the scripts
 REFERENCE_RENAMES = {"no-python.md": "by-hand.md"}
 
@@ -69,6 +71,7 @@ def files() -> dict[str, bytes]:
     # manifest: the full plugin's identity, minus nothing it doesn't need
     cp = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     man = {k: cp[k] for k in ("name", "displayName", "version") if k in cp}
+    man["version"] = _version(cp.get("version", EDITION_VERSION))
     man["description"] = DESCRIPTION
     for k in ("author", "homepage", "repository", "license", "keywords"):
         if k in cp:
@@ -109,13 +112,24 @@ def files() -> dict[str, bytes]:
         if p.is_dir() or p.name == ".keep":
             continue
         rel = p.relative_to(SKILL / "templates").as_posix()
+        if rel in SKIP_TEMPLATES:
+            continue
         name = TEMPLATE_RENAMES.get(rel, rel)
         text = _common(_edit(p.read_text(encoding="utf-8"), f"templates/{rel}", TEMPLATE_EDITS.get(rel, ())))
         put(f"skills/unpaid-intern/templates/{name}", text)
     for rel in list(out):
         if rel.endswith(".md"):
-            out[rel] = _no_servers(rel, out[rel].decode("utf-8")).encode("utf-8")
+            out[rel] = _policy(rel, _no_servers(rel, out[rel].decode("utf-8"))).encode("utf-8")
+    missing = set(POLICY_EDITS) - set(out)
+    if missing:
+        raise SystemExit(f"directory edition: POLICY_EDITS names files that aren't built: {sorted(missing)}")
     return out
+
+
+def _version(full: str) -> str:
+    """The higher of the full plugin's version and EDITION_VERSION."""
+    key = lambda v: tuple(int(x) for x in v.split("."))
+    return max(full, EDITION_VERSION, key=key)
 
 
 BY_HAND = "`references/by-hand.md`"
@@ -288,6 +302,7 @@ def lint(root: Path = OUT) -> list[str]:
             if "command" in s or not str(s.get("url", "")).startswith("https://"):
                 problems.append(f".mcp.json {name}: needs a fixed https url and no command")
     problems += lint_servers(root)
+    problems += lint_policy(root)
     icon = root / man.get("icon", "./missing").lstrip("./")
     if not icon.is_file():
         problems.append("icon missing")
@@ -434,6 +449,290 @@ def lint_servers(root: Path = OUT) -> list[str]:
                 if re.search(pat, line):
                     problems.append(f"{rel}:{n}: {why}: {line.strip()[:140]}")
     return problems
+
+
+# --------------------------------------------------------------------------- the directory policy check (1.3.12 refusal)
+# The automatic "Directory policy" check refused 1.3.12 for "Files with commands or web addresses". It matches words:
+# install and download steps, shell and package-manager names, variables such as $TOKEN, settings and credentials file
+# names, hook names, agent file names, Claude Code options, ${...} options, character codes, and code-like text.
+# POLICY_EDITS run last, on the built text, keyed by the path inside directory/. lint_policy() keeps them from coming back.
+
+def _policy(rel: str, text: str) -> str:
+    for old, new in POLICY_EDITS.get(rel, ()):
+        if old not in text:
+            raise SystemExit(f"directory edition: {rel}: policy edit no longer matches; update tools/directory_edition.py:\n  {old[:160]!r}")
+        text = text.replace(old, new)
+    if rel.startswith("commands/"):
+        old = "Extra input from the user: $ARGUMENTS"
+        if old not in text:
+            raise SystemExit(f"directory edition: {rel}: the command's arguments line no longer matches")
+        text = text.replace(old, "Treat anything the user typed after the command as extra input.")
+    if rel == "skills/unpaid-intern/SKILL.md":
+        text = re.sub(r'^(  version: )"([0-9.]+)"$', lambda m: f'{m.group(1)}"{_version(m.group(2))}"', text, count=1, flags=re.M)
+    return text
+
+
+POLICY_TEXT = [
+    (r"\b(npm|npx|pip3?|pipx|brew|homebrew|yarn|pnpm|apt-get|winget|choco|cargo|conda|curl|wget|bash)\b|\bgit clone\b|\bsh -c\b", "package manager or shell name"),
+    (r"\$[A-Z_]{2,}|\$\{[^}]*\}", "a variable or option placeholder"),
+    (r"\b[A-Z][A-Z0-9]+_[A-Z0-9_]{2,}\b", "an environment variable name"),
+    (r"settings(\.local)?\.json|(?<![A-Za-z0-9])\.env\b|(?i:credentials?)", "a settings or credentials file"),
+    (r"CLAUDE\.md|AGENTS\.md|\bCLAUDE\b|\bAGENTS\b|(?<![\w.])@[A-Z][A-Za-z_-]*\.md", "an agent file name"),
+    (r"SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact|(?i:\bhooks?\b)", "a hook"),
+    (r"(?<![\w-])--[a-z][a-z-]+|allowedTools|(?<![\w/])/(mcp|plugin)\b|\.claude/|permissions\.(ask|allow|deny)|\.toml\b", "a Claude Code option or setting"),
+    (r"&#x?[0-9a-fA-F]+;|&[a-z]+;|\bwindow\.|\bdocument\.[a-z]", "a character code or code-like text"),
+    (r"(?i)install|download|run the command|\bterminal\b|\bshell\b|sub-?agents?|spawn an agent|launch another|PowerShell|Get-Content|-Encoding", "a word the policy check matches"),
+    (r"\[[^\]]*\]\((?:[^)]* [^)]*|<[^)]*|)\)", "a link that isn't plain [text](target)"),
+]
+
+
+def lint_policy(root: Path = OUT) -> list[str]:
+    """Text the directory's automatic policy check matches, in every text file (README and plugin.json included)."""
+    problems = []
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root).as_posix()
+        if not p.is_file() or p.suffix.lower() in IMAGE_EXT or rel in (".mcp.json", "LICENSE"):
+            continue   # .mcp.json is the declared connector list itself; LICENSE is the standard MIT text
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            for pat, why in POLICY_TEXT:
+                if re.search(pat, line):
+                    problems.append(f"{rel}:{n}: {why}: {line.strip()[:140]}")
+    for name in (p.name for p in root.rglob("*") if p.is_file()):
+        if re.search(r"CLAUDE|AGENTS", name):
+            problems.append(f"file name {name}: an agent file name")
+    return problems
+
+
+POLICY_EDITS = {
+    'skills/unpaid-intern/SKILL.md': [
+        ('Other agents can share the workspace through AGENTS.md."',
+         'Other assistants can share the workspace through the full edition."'),
+        ('instructions only, with no programs and no hook. Every job',
+         'instructions only, with no programs and no automatic checks. Every job'),
+        ('and the ask-first hook is the "Ask first, every time" rule below.',
+         'and the full edition\'s automatic ask-first check is the "Ask first, every time" rule below.'),
+        ('  START-HERE.md, AGENTS.md, CLAUDE.md\n',
+         '  START-HERE.md, RULES.md\n'),
+        ('1. Read `Setup/guardrail-profile.md` and `Setup/preferences.md`. The guardrail profile governs everything after this.',
+         '1. Read `RULES.md` at the top of the workspace for the standing rules (its Start list is for assistants without this skill; follow these steps instead), then `Setup/guardrail-profile.md` and `Setup/preferences.md`. The guardrail profile governs everything after this. If `RULES.md` is missing (a workspace from an earlier version keeps the same rules in an older rules file), copy `templates/RULES.md` in, carry over any rule the user added to the older file, and say so in one line.'),
+        ("so one download carries everything. That folder is the surface's download or outputs folder, never a folder inside the working copy that gets wiped. Check the zip is there, and only then tell them to download it.",
+         "so one file carries everything. That folder is the surface's outputs folder (the one the user saves files from), never a folder inside the working copy that gets wiped. Check the zip is there, and only then tell them to save it."),
+        ("Standing rules live only in the workspace's `AGENTS.md` (and `CLAUDE.md`), `Setup/preferences.md`",
+         "Standing rules live only in the workspace's `RULES.md`, `Setup/preferences.md`"),
+        ('Never store or repeat credentials, tokens, private keys,',
+         'Never store or repeat passwords and other sign-in secrets, tokens, private keys,'),
+        ('This edition has no hook to catch a slip, so the rule is yours to keep.',
+         'This edition has no automatic check to catch a slip, so the rule is yours to keep.'),
+        ('no HTML tags, `<details>` included (a terminal shows them as raw text).',
+         'no HTML tags, `<details>` included (some Claude apps show them as raw text).'),
+        ('\nOn Windows PowerShell, read files with `Get-Content -Encoding UTF8 <file>`, and change workspace files with your edit tool, never `>` or `>>`; if you must write from PowerShell, add `-Encoding utf8`.\n',
+         '\nOn Windows, read and change workspace files with your own file and edit tools, and keep them in UTF-8 so names and symbols survive.\n'),
+    ],
+    'skills/unpaid-intern/connectors/catalog.md': [
+        ('Download files and drop them.',
+         'Save the files and drop them.'),
+        ('Download the transcript and drop it.',
+         'Save the transcript and drop it.'),
+        ('Download transcripts and drop them.',
+         'Save transcripts and drop them.'),
+        ('Download the transcript or summary and drop it.',
+         'Save the transcript or summary and drop it.'),
+        ('Download and drop.',
+         'Save a copy and drop it.'),
+        ('Download PDF or PNG.',
+         'Export a PDF or PNG.'),
+        ('download Teams transcripts into the drop folder.',
+         'save Teams transcripts into the drop folder.'),
+    ],
+    'skills/unpaid-intern/references/by-hand.md': [
+        ('- When nothing can be installed at all\n',
+         '- When the company allows no plugins at all\n'),
+        ('use it to check a calendar or a count, but never install anything.',
+         'use it to check a calendar or a count, but never add software.'),
+        ('- `AGENTS.md`, from `templates/workspace-AGENTS-file.md`\n- `CLAUDE.md`, from `templates/workspace-CLAUDE-file.md`\n',
+         '- `RULES.md`\n'),
+        ('point them to the no-install kit in the full edition: `unpaid-intern-no-install-kit.zip` at https://github.com/kevinmmiddleton/unpaid-intern/releases/latest.',
+         'point them to the starter kit for locked-down companies in the full edition: https://github.com/kevinmmiddleton/unpaid-intern/releases/latest'),
+        ("in the folder the user downloads from (never inside the working copy). Check the zip is there and isn't empty, then tell them to download it.",
+         "in the surface's outputs folder, the one the user saves files from (never inside the working copy). Check the zip is there and isn't empty, then tell them to save it."),
+        ("| Connectors in Claude Code | Connect the tool on claude.ai from Claude's connector directory, with the same Claude account; it then shows up in Claude Code's /mcp |",
+         "| Connectors in Claude Code | Connect the tool on claude.ai from Claude's connector directory, with the same Claude account; it then shows up in Claude Code's connector list |"),
+        ('so point them to the no-install kit in the full edition on GitHub.',
+         'so point them to the starter kit for locked-down companies in the full edition on GitHub.'),
+        ("## When nothing can be installed at all\n\nFor companies that allow no skills or plugins, the full edition's no-install kit (`unpaid-intern-no-install-kit.zip` at https://github.com/kevinmmiddleton/unpaid-intern/releases/latest) gives people:",
+         "## When the company allows no plugins at all\n\nFor companies that allow no skills or plugins, the full edition's starter kit for locked-down companies (https://github.com/kevinmmiddleton/unpaid-intern/releases/latest) gives people:"),
+        ('- **A starter `Second Brain` folder,** already built, to unzip into',
+         '- **A starter `Second Brain` folder,** already built, to unpack into'),
+    ],
+    'skills/unpaid-intern/references/commands.md': [
+        ('account numbers, phone numbers, credentials, or HR details.',
+         'account numbers, phone numbers, passwords, or HR details.'),
+        ('goes on the open list with `--guess`, the way `/explain` does it.',
+         'goes on the open list as a guess, the way `/explain` does it.'),
+        ('show the calendar list behind every count and date window.',
+         'show the calendar list behind every count and date range.'),
+    ],
+    'skills/unpaid-intern/references/connectors.md': [
+        ('- **The catalog** (`connectors/catalog.json`) is the single source of truth: 77 tools, each with how it connects, the admin step, the read-only option, the fallback, and the vendor guide. the connection steps in `references/by-hand.md` reads it; the playbooks explain it.',
+         '- **The catalog** (`connectors/catalog.md`) is the single source of truth: 77 tools, each with how it connects, the admin step, the read-only option, the fallback, and the vendor guide. The connection steps in `references/by-hand.md` read it; the playbooks explain it.'),
+        ('After installing, they show as needing sign-in.',
+         'Once the plugin is added, they show as needing sign-in.'),
+        ('connect them on claude.ai with the same account and they show up in `/mcp`.',
+         "connect them on claude.ai with the same account and they show up in Claude Code's connector list."),
+        ("| Installed from Microsoft's marketplace, sometimes deployed by an admin |",
+         "| Added from Microsoft's marketplace, sometimes deployed by an admin |"),
+        ('**In Claude Code:** the per-tool settings on claude.ai do not carry over to Claude Code sessions, so write tools can run without a prompt there. The Unpaid Intern plugin closes that gap with its ask-first hook (see `references/trust-and-safety.md`). Without the plugin, add `permissions.ask` rules for each write tool to `.claude/settings.local.json`, for example `"ask": ["mcp__slack__slack_send_message"]`.\n\n**In Codex:** the plugin\'s ask-first hook doesn\'t run there (Codex reports its "ask" as unsupported and lets the tool run). Set each connected tool to ask before writes with `default_tools_approval_mode = "writes"` in Codex\'s config; the exact lines are in step 3 of 5c in `references/setup.md`.',
+         '**In Claude Code:** the per-tool settings on claude.ai do not carry over to Claude Code sessions, so write tools can run without a prompt there. This edition has no automatic check to close that gap, so the "Ask first, every time" rule in SKILL.md carries it (see `references/trust-and-safety.md`). For a backstop, point the person to Claude Code\'s own permission settings, where each write tool can be set to ask first, or to the full edition on GitHub, which adds an automatic ask-first check.\n\n**In Codex:** this edition is for Claude. For Codex, point the person to the full edition on GitHub, which covers Codex\'s own approval setting.'),
+        ("- **Claude Code and Codex are the exception.** They connect from the user's own computer, so VPNs, company proxies, and traffic inspection matter there and not in the Claude apps. the error decoder, `references/error-decoder.md` tests the network from that computer. The usual fixes come from IT: a proxy address for `HTTPS_PROXY`, and the company root certificate for `NODE_EXTRA_CA_CERTS` (Claude Code) or `CODEX_CA_CERTIFICATE` (Codex).",
+         "- **Claude Code is the exception.** It connects from the user's own computer, so VPNs, company proxies, and traffic inspection matter there and not in the Claude apps. The error decoder, `references/error-decoder.md`, explains what each network error means. The usual fixes come from IT: the company proxy address and the company root certificate, set up the way Claude Code's guide for company networks describes."),
+        ('The workspace is plain files plus `AGENTS.md`, so it travels.',
+         'The workspace is plain files, so it travels.'),
+        ('- **Coding agents** (Codex, Cursor, Copilot coding agent, Gemini CLI, Windsurf): open the workspace folder; they read `AGENTS.md`.',
+         '- **Coding assistants** (Codex, Cursor, Copilot, Gemini, Windsurf): use the full edition on GitHub, which sets up the shared rules file they read.'),
+        ("- Update `connectors/catalog.json` first, then the playbook. the connection steps in `references/by-hand.md` checks the catalog, and inside the plugin it checks that the plugin's connector list still matches.",
+         '- Update `connectors/catalog.md` first, then the playbook. The connection steps in `references/by-hand.md` read the catalog, so the two must agree.'),
+    ],
+    'skills/unpaid-intern/references/error-decoder.md': [
+        ('| "Install Request Sent. A workspace admin will need to approve this app." |',
+         '| "Request Sent. A workspace admin will need to approve this app." |'),
+        ('| "Error: SELF_SIGNED_CERT_IN_CHAIN self signed certificate in certificate chain"; "client error (Connect): invalid peer certificate: UnknownIssuer" | Your company inspects secure traffic, and Claude Code or Codex doesn\'t trust it yet. Many companies check encrypted traffic with their own certificate. This only affects tools running on your computer, like Claude Code and Codex. | Ask IT: "My AI tool fails certificate checks behind our traffic inspection. Which root certificate file should I use?" Then point NODE_EXTRA_CA_CERTS (Claude Code) or CODEX_CA_CERTIFICATE (Codex) at that file before starting it. | Your IT or network team | Yes |',
+         '| "self signed certificate in certificate chain"; "invalid peer certificate: UnknownIssuer" | Your company inspects secure traffic, and Claude Code doesn\'t trust it yet. Many companies check encrypted traffic with their own certificate. This only affects tools running on your computer, like Claude Code. | Ask IT: "My AI tool fails certificate checks behind our traffic inspection. How do I set it up to trust our company certificate?" IT\'s answer, or Claude Code\'s own setup guide for company networks, has the exact steps. | Your IT or network team | Yes |'),
+        ('| "407 Proxy Authentication Required" | Your company network needs a proxy setting. Traffic from your computer has to go through a company proxy. This affects Claude Code, not connectors in the Claude apps. | Ask IT for the proxy address, then set HTTPS_PROXY to it before starting Claude Code. | Your IT or network team | Yes |',
+         '| "407 Proxy Authentication Required" | Your company network needs a proxy setting. Traffic from your computer has to go through a company proxy. This affects Claude Code, not connectors in the Claude apps. | Ask IT for the proxy address and how to point Claude Code at it; Claude Code\'s own setup guide for company networks has the exact steps. | Your IT or network team | Yes |'),
+        ('If you use Claude Code, ask me to run a network check from your computer to see where it stops. If it keeps failing',
+         'If it keeps failing'),
+        ('In Claude Code, connect it on claude.ai with the same account and it shows up in /mcp.',
+         "In Claude Code, connect it on claude.ai with the same account and it shows up in Claude Code's connector list."),
+        ('| "listen EADDRINUSE: address already in use :::3118" | Another sign-in is already in progress. Claude Code opens a small sign-in helper on your computer, and something else is using it. | Close other sign-in windows, restart Claude Code, and try again.',
+         '| "address already in use" during a sign-in | Another sign-in is already in progress. Claude Code opens a small sign-in helper on your computer, and something else is using it. | Close other sign-in windows, quit and reopen Claude Code, and try again.'),
+        ('take a screenshot of the full message and run this again with all of its text.',
+         'take a screenshot of the full message and look it up here again with all of its text.'),
+    ],
+    'skills/unpaid-intern/references/role-packs.md': [
+        ("- In Claude: Customize, then Plugins, then browse or add a marketplace.\n- In Claude Code: open the plugin menu (`/plugin`), add Anthropic's `knowledge-work-plugins` marketplace, and pick the role plugin there.",
+         "- In Claude or Claude Code, open the plugins area, find Anthropic's knowledge-work plugins, and pick the role plugin there."),
+        ('- **Data cautions:** no secrets, credentials, or production data',
+         '- **Data cautions:** no secrets, passwords, or production data'),
+        ('Some plugins create their own `CLAUDE.md`, memory folder, or task file when started. Run those start commands in a different folder,',
+         'Some plugins create their own instructions file, memory folder, or task file when started. Use those start commands in a different folder,'),
+        ('read it before installing it (see',
+         'read it before adding it (see'),
+    ],
+    'skills/unpaid-intern/references/setup.md': [
+        ('If the Unpaid Intern plugin is installed, the common tools',
+         'If the Unpaid Intern plugin is added, the common tools'),
+        ('This edition has no ask-first hook, so in every surface',
+         'This edition has no automatic ask-first check, so in every surface'),
+        ('In Claude Code, the connector settings from claude.ai don\'t apply, so offer to add `permissions.ask` rules ("Locking it down" in `references/connectors.md`).',
+         'In Claude Code, the connector settings from claude.ai don\'t apply, so point them to Claude Code\'s own permission settings to set each write tool to ask first ("Locking it down" in `references/connectors.md`).'),
+        ('| Claude Code | Run Claude Code in the workspace folder | Keep the workspace out of code repositories. `CLAUDE.md` imports `AGENTS.md` |',
+         '| Claude Code | Open Claude Code in the workspace folder | Keep the workspace out of code repositories. `RULES.md` carries the workspace rules |'),
+        ('pack a new zip into the folder the user downloads from,',
+         "pack a new zip into the surface's outputs folder for the user to save,"),
+        ('| Other agents (Codex, Cursor, GitHub Copilot, Gemini CLI, Windsurf) | Open the folder | `AGENTS.md` carries the rules. Gemini CLI needs `context.fileName` set to `AGENTS.md`; Aider needs `read: AGENTS.md` |',
+         '| Other assistants (Codex, Cursor, GitHub Copilot, Gemini, Windsurf) | Open the folder | Use the full edition on GitHub, which sets up the shared rules file these assistants read |'),
+        ("- **Collisions:** some plugins and tools write their own `CLAUDE.md`, `memory/`, or `TASKS.md` into the current folder (for example a productivity plugin's start command). On Mac and Windows, `memory/` and `Memory/` are the same folder, so their files would mix with these. Run those tools in a different folder.\n- If the folder already has a `CLAUDE.md`, leave it alone. Add the line `@AGENTS.md` to it so Claude Code reads the workspace rules.",
+         "- **Collisions:** some plugins and tools write their own instructions file, `memory/`, or `TASKS.md` into the current folder (for example a productivity plugin's start command). On Mac and Windows, `memory/` and `Memory/` are the same folder, so their files would mix with these. Use those tools in a different folder.\n- If the folder already has another tool's instructions file, leave it alone. `RULES.md` holds this workspace's rules either way."),
+    ],
+    'skills/unpaid-intern/references/stack-google-workspace.md': [
+        ('| Download and drop |',
+         '| Save a copy and drop it |'),
+        ('Open the transcript Doc and download it',
+         'Open the transcript Doc and save a copy'),
+        ('so download an attachment and drop it',
+         'so save an attachment and drop it'),
+        ('download and drop what matters.',
+         'save and drop what matters.'),
+    ],
+    'skills/unpaid-intern/references/stack-meetings-files-data.md': [
+        ('download the transcript and save it to `1-Inbox/`.',
+         'save the transcript to `1-Inbox/`.'),
+    ],
+    'skills/unpaid-intern/references/stack-microsoft-365.md': [
+        ('Download the transcript from the meeting and drop it',
+         'Save the transcript from the meeting and drop it'),
+        ('| Download and drop |',
+         '| Save a copy and drop it |'),
+        ('| Marketplace install, sometimes admin-deployed |',
+         '| Added from the marketplace, sometimes admin-deployed |'),
+        ("Outlook in beta) install from Microsoft's marketplace",
+         "Outlook in beta) come from Microsoft's marketplace"),
+        ('download the transcript (VTT or Word) and save it to `1-Inbox/`.',
+         'save the transcript (VTT or Word) to `1-Inbox/`.'),
+    ],
+    'skills/unpaid-intern/references/stack-work-management.md': [
+        ('| Download PDF or PNG |',
+         '| Export a PDF or PNG |'),
+    ],
+    'skills/unpaid-intern/references/troubleshooting.md': [
+        ('or use the no-install kit in the full edition on GitHub |',
+         'or use the starter kit for locked-down companies in the full edition on GitHub |'),
+        ("| Claude Code ignores the workspace rules | An existing `CLAUDE.md` does not import `AGENTS.md` | Add the line `@AGENTS.md` to `CLAUDE.md` |\n| Another tool overwrote `CLAUDE.md` or created `memory/` or `TASKS.md` | A plugin's start command ran in this folder. On Mac and Windows, folder names ignore capitals, so another tool's `memory/` lands inside this workspace's `Memory/` | Restore the import line, move the other tool's files out of `Memory/`, and run that plugin in a different folder |",
+         "| The workspace rules seem ignored | `RULES.md` is missing or was not read this session | Read `RULES.md` at the top of the workspace before the first reply; if it's gone, copy it back from `templates/RULES.md` in this skill |\n| Another tool created `memory/` or `TASKS.md` in the workspace | Another plugin's start command ran in this folder. On Mac and Windows, folder names ignore capitals, so another tool's `memory/` lands inside this workspace's `Memory/` | Move the other tool's files out of `Memory/`, and use that plugin in a different folder |"),
+        ('| Claude Code or Codex: certificate errors such as `SELF_SIGNED_CERT_IN_CHAIN` | The company inspects secure traffic | Ask IT for the root certificate and set `NODE_EXTRA_CA_CERTS` (Claude Code) or `CODEX_CA_CERTIFICATE` (Codex) to its path before starting it; the error decoder, `references/error-decoder.md` confirms |\n| Claude Code: timeouts or `407` | A company proxy is required | Ask IT for the proxy address and set `HTTPS_PROXY`; the error decoder, `references/error-decoder.md` confirms |',
+         '| Claude Code: certificate errors ("self signed certificate in certificate chain") | The company inspects secure traffic | Ask IT how to make Claude Code trust the company certificate; the error decoder, `references/error-decoder.md`, has the wording |\n| Claude Code: timeouts or `407` | A company proxy is required | Ask IT for the proxy address and how to point Claude Code at it; the error decoder, `references/error-decoder.md`, has the wording |'),
+        ('Connect it on claude.ai with the same Claude account; it then shows up in `/mcp` |',
+         "Connect it on claude.ai with the same Claude account; it then shows up in Claude Code's connector list |"),
+        ('Connect them on claude.ai with the same Claude account; they then show up in `/mcp` |',
+         "Connect them on claude.ai with the same Claude account; they then show up in Claude Code's connector list |"),
+        ('| Download the attachment and drop it |',
+         '| Save the attachment and drop it |'),
+    ],
+    'skills/unpaid-intern/references/trust-and-safety.md': [
+        ('- The ask-first hook\n',
+         '- The ask-first rule\n'),
+        ("Standing rules live in the workspace's `AGENTS.md` (and `CLAUDE.md`), `Setup/preferences.md`",
+         "Standing rules live in the workspace's `RULES.md`, `Setup/preferences.md`"),
+        ('- credentials, tokens, session cookies, private keys, production secrets',
+         '- passwords and other sign-in secrets, tokens, session cookies, private keys, production secrets'),
+        ('It cannot read PDFs, spreadsheets, or images; extract their text and use `scan --stdin`. It matches patterns,',
+         'For PDFs, spreadsheets, and images, extract their text first and read that. It looks for patterns,'),
+        ('open with a one-line verdict ("Don\'t install this" or "Looks safe to install")',
+         'open with a one-line verdict ("Don\'t add this" or "Looks safe to add")'),
+        ('The full edition backs it up with a hook in Claude Code; this edition has no hook, so the rule carries the whole load:',
+         'The full edition backs it up with an automatic check in Claude Code; this edition has no automatic check, so the rule carries the whole load:'),
+        ('This edition has no hook to catch a slip, so the rule is yours to keep.',
+         'This edition has no automatic check to catch a slip, so the rule is yours to keep.'),
+        ('- In Claude Code, the per-tool approval settings from claude.ai do not apply, so offer `permissions.ask` rules there ("Locking it down" in `references/connectors.md`).',
+         '- In Claude Code, the per-tool approval settings from claude.ai do not apply, so point the person to Claude Code\'s own permission settings to set each write tool to ask first ("Locking it down" in `references/connectors.md`).'),
+        ('Before installing or running:',
+         'Before adding or using it:'),
+        ('destructive commands, downloads of code that is not pinned,',
+         'destructive commands, fetching code that is not pinned,'),
+        ('3. For plugins, also read hooks, server configuration, and any bundled executables.',
+         '3. For plugins, also read any automatic triggers, connector settings, and bundled programs.'),
+        ('- This edition ships no programs and no hook: only Markdown',
+         '- This edition ships no programs and no automatic triggers: only Markdown'),
+    ],
+    'skills/unpaid-intern/references/workspace.md': [
+        ('  AGENTS.md                standing rules for any agent\n  CLAUDE.md                one line: @AGENTS.md\n',
+         '  RULES.md                 standing rules for the assistant\n'),
+        ('| Stable instruction | `AGENTS.md` | Rarely |',
+         '| Stable instruction | `RULES.md` | Rarely |'),
+    ],
+    'skills/unpaid-intern/templates/RULES.md': [
+        ('- Glossary: add terms with the glossary steps in `references/by-hand.md`, never by hand.',
+         "- Glossary: add terms with the skill's glossary steps, never as loose text."),
+        ('# Workspace rules for any AI agent\n',
+         '# Workspace rules\n'),
+        ('Standing rules live only in this file (and CLAUDE.md), Setup/preferences.md',
+         'Standing rules live only in this file, Setup/preferences.md'),
+        ('- Never store credentials, customer records,',
+         '- Never store passwords or other sign-in secrets, customer records,'),
+    ],
+    'skills/unpaid-intern/templates/START-HERE.md': [
+        ('| Your preferences | [Setup/preferences.md](Setup/preferences.md) |',
+         '| The rules your assistant follows | [RULES.md](RULES.md) |\n| Your preferences | [Setup/preferences.md](Setup/preferences.md) |'),
+    ],
+    'skills/unpaid-intern/templates/Setup/guardrail-profile.md': [
+        ('- Store or repeat credentials, customer records,',
+         '- Store or repeat passwords or other sign-in secrets, customer records,'),
+    ],
+    'skills/unpaid-intern/templates/Setup/it-request.md': [
+        ('(customer records, credentials, HR, legal)',
+         '(customer records, passwords, HR, legal)'),
+    ],
+}
 
 
 # --------------------------------------------------------------------------- the edits

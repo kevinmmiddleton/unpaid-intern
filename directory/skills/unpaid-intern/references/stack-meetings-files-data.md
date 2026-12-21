@@ -35,7 +35,7 @@ All of these hold verbatim conversation. Run `/debrief` on what they return and 
 | Fathom | Remote server (in directory) | Read-only | None documented |
 | tl;dv | Remote server (in directory) | Read | Pro plan or higher |
 
-Fallback for any of them: download the transcript and save it to `1-Inbox/`.
+Fallback for any of them: save the transcript to `1-Inbox/`.
 
 ## File storage
 

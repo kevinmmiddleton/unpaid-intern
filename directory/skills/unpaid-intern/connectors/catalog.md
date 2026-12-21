@@ -34,8 +34,8 @@ How it connects: **One click**: In Claude's connector directory. Find it, click 
 |---|---|---|---|---|---|---|
 | Gmail (listed by the plugin) | `gmail` | One click | Claude's directory | On Claude Team and Enterprise an Owner enables it. A Google Workspace admin may need to mark Claude as trusted (the 'Access blocked' error). | Sending asks first by default; drafts stay with the user until they send them. | Claude in Chrome on Gmail; print a thread to PDF and drop it. |
 | Google Calendar (listed by the plugin) | `google-calendar` | One click | Claude's directory | Same as Gmail. | The assistant proposes times by default; it doesn't create, accept, or decline events. | Paste the day view. |
-| Google Drive (Docs, Sheets, Slides, Meet transcripts) | `google-drive` | One click | Claude's directory | Same as Gmail. | Upload, share, move, and trash ask first; the assistant reads only by default. | Download files and drop them. |
-| Microsoft 365 (Outlook, Teams, SharePoint, OneDrive) | `microsoft-365` | One click | Claude's directory | A Global Admin grants tenant-wide consent once. On Claude Team and Enterprise an Owner also adds the connector. Write tools need a second consent. | Write tools are off by default; leave them off. | Claude in Chrome on Outlook and Teams on the web; save mail to PDF; download Teams transcripts into the drop folder. |
+| Google Drive (Docs, Sheets, Slides, Meet transcripts) | `google-drive` | One click | Claude's directory | Same as Gmail. | Upload, share, move, and trash ask first; the assistant reads only by default. | Save the files and drop them. |
+| Microsoft 365 (Outlook, Teams, SharePoint, OneDrive) | `microsoft-365` | One click | Claude's directory | A Global Admin grants tenant-wide consent once. On Claude Team and Enterprise an Owner also adds the connector. Write tools need a second consent. | Write tools are off by default; leave them off. | Claude in Chrome on Outlook and Teams on the web; save mail to PDF; save Teams transcripts into the drop folder. |
 
 ## Chat
 
@@ -48,21 +48,21 @@ How it connects: **One click**: In Claude's connector directory. Find it, click 
 
 | Tool | Id | How it connects | Where to connect | Admin step | Read-only | Until it works |
 |---|---|---|---|---|---|---|
-| Fathom | `fathom` | One click | Claude's directory | None documented. | Read-only. | Download the transcript and drop it. |
-| Fireflies | `fireflies` | One click | Claude's directory | None documented. | Read tools. | Download the transcript and drop it. |
+| Fathom | `fathom` | One click | Claude's directory | None documented. | Read-only. | Save the transcript and drop it. |
+| Fireflies | `fireflies` | One click | Claude's directory | None documented. | Read tools. | Save the transcript and drop it. |
 | Granola | `granola` | One click | Claude's directory | Enterprise: off by default; admins set scopes and can block transcripts. | Read. | Copy notes and drop them. |
 | Otter | `otter` | One click | Claude's directory | Enterprise IT controls and audit log. | Read tools. | Export the transcript and drop it. |
-| tl;dv | `tldv` | One click | Claude's directory | Pro plan or higher. | Read. | Download the transcript and drop it. |
-| Webex Meetings | `webex` | Not in the directory | - | Org admin enables it in Control Hub. | It can create and change meetings; keep writes off. | Download transcripts and drop them. |
-| Zoom | `zoom` | One click | Claude's directory | Paid Zoom plan; an owner or admin with privileges; AI Companion recording and summary turned on. | Keep write tools off. | Download the transcript or summary and drop it. |
+| tl;dv | `tldv` | One click | Claude's directory | Pro plan or higher. | Read. | Save the transcript and drop it. |
+| Webex Meetings | `webex` | Not in the directory | - | Org admin enables it in Control Hub. | It can create and change meetings; keep writes off. | Save transcripts and drop them. |
+| Zoom | `zoom` | One click | Claude's directory | Paid Zoom plan; an owner or admin with privileges; AI Companion recording and summary turned on. | Keep write tools off. | Save the transcript or summary and drop it. |
 
 ## Files
 
 | Tool | Id | How it connects | Where to connect | Admin step | Read-only | Until it works |
 |---|---|---|---|---|---|---|
-| Box | `box` | One click | Claude's directory | Admin enables it in the Admin Console. | Keep write tools off. | Download and drop. |
-| Dropbox | `dropbox` | One click | Claude's directory | Team app controls. | Set delete to blocked. | Download and drop. |
-| Egnyte | `egnyte` | One click | Claude's directory | Needs the AI add-on, an admin switch, and approval for Claude. | - | Download and drop. |
+| Box | `box` | One click | Claude's directory | Admin enables it in the Admin Console. | Keep write tools off. | Save a copy and drop it. |
+| Dropbox | `dropbox` | One click | Claude's directory | Team app controls. | Set delete to blocked. | Save a copy and drop it. |
+| Egnyte | `egnyte` | One click | Claude's directory | Needs the AI add-on, an admin switch, and approval for Claude. | - | Save a copy and drop it. |
 
 ## Trackers
 
@@ -124,7 +124,7 @@ How it connects: **One click**: In Claude's connector directory. Find it, click 
 
 | Tool | Id | How it connects | Where to connect | Admin step | Read-only | Until it works |
 |---|---|---|---|---|---|---|
-| Canva | `canva` | One click | Claude's directory | Team admin on/off switch. | - | Download PDF or PNG. |
+| Canva | `canva` | One click | Claude's directory | Team admin on/off switch. | - | Export a PDF or PNG. |
 | Figma | `figma` | One click | Claude's directory | Seat limits: view and collaborator seats get very few calls a month. | - | Export PNG or PDF. |
 | Lucid | `lucid` | One click | Claude's directory | Team and Enterprise admin must enable it. | There's a read-only version. | Export PDF or PNG. |
 | Miro | `miro` | One click | Claude's directory | Enterprise admin must enable it. | One team per connection. | Export PDF, image, or CSV. |

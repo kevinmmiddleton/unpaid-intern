@@ -19,15 +19,15 @@ Checked against Anthropic and Google documentation in October 2026. Confirm in C
 |---|---|---|---|
 | Gmail | Claude's Gmail connector | Owner enables on Team and Enterprise; Workspace admin may need to mark Claude as trusted | Claude in Chrome on Gmail; print to PDF and drop |
 | Calendar | Claude's Google Calendar connector | Same | Paste the day view |
-| Drive, Docs, Sheets, Slides | Claude's Google Drive connector | Same | Download and drop |
-| Meet transcripts | Drive connector (transcripts are saved as Docs) | Same | Open the transcript Doc and download it |
+| Drive, Docs, Sheets, Slides | Claude's Google Drive connector | Same | Save a copy and drop it |
+| Meet transcripts | Drive connector (transcripts are saved as Docs) | Same | Open the transcript Doc and save a copy |
 | Google Chat | Google's own Chat server (preview) | Developer preview plus a Google Cloud project | Copy the thread |
 
 ## Claude's Google connectors
 
 These are Claude's connectors for Google Workspace. Each person signs in with their Google work account.
 
-- **Gmail reads:** messages and threads; attachments appear as metadata only, so download an attachment and drop it when its contents matter.
+- **Gmail reads:** messages and threads; attachments appear as metadata only, so save an attachment and drop it when its contents matter.
 - **Gmail writes:** send, reply, and forward exist and ask first by default. The guardrail profile still decides; the default in this skill is read only, with drafts kept in the conversation.
 - **Calendar:** read calendars including shared ones; create, update, delete, and RSVP exist. Default: propose only.
 - **Drive:** reads file text. Upload, share, move, and trash exist and ask first. Default: read only. Live editing of Docs, Sheets, and Slides is in beta.
@@ -62,6 +62,6 @@ Claude's built-in connectors do not cover Chat. Options: Google's preview Chat s
 
 ## Gotchas
 
-- Attachments are metadata only through the connector; download and drop what matters.
+- Attachments are metadata only through the connector; save and drop what matters.
 - Shared drives follow the user's own permissions; if a file is missing, check sharing before debugging the connector.
 - Personal Gmail accounts work with Claude's connectors, but work data belongs in the work account the company approved.

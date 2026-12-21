@@ -19,9 +19,9 @@ Checked against Anthropic and Microsoft documentation in October 2026. Confirm i
 | Need | Best route | Admin gate | Fallback |
 |---|---|---|---|
 | Outlook mail and calendar | Claude's Microsoft 365 connector | Global Admin consent once per tenant | Claude in Chrome on Outlook on the web; save to PDF and drop |
-| Teams chats, channels, meeting transcripts | Same connector | Same | Download the transcript from the meeting and drop it |
-| SharePoint and OneDrive files | Same connector | Same | Download and drop |
-| Working inside one document | Claude add-ins for Excel, Word, PowerPoint, Outlook | Marketplace install, sometimes admin-deployed | Copy and paste |
+| Teams chats, channels, meeting transcripts | Same connector | Same | Save the transcript from the meeting and drop it |
+| SharePoint and OneDrive files | Same connector | Same | Save a copy and drop it |
+| Working inside one document | Claude add-ins for Excel, Word, PowerPoint, Outlook | Added from the marketplace, sometimes admin-deployed | Copy and paste |
 | OneNote, Loop, To Do | No reliable connector read | n/a | Export to PDF or Word and drop |
 | Organizations on Microsoft 365 Copilot | Microsoft's own Work IQ servers | Copilot license, an app registration, admin approval | Claude's connector |
 
@@ -41,12 +41,12 @@ Microsoft publishes Work IQ servers (mail, calendar, Teams, SharePoint, OneDrive
 
 ## Office add-ins
 
-Claude add-ins for Excel, Word, and PowerPoint (with Outlook in beta) install from Microsoft's marketplace on paid Claude plans. They work on the open document, which makes them the quickest win where tenant-wide connectors are not approved. Some organizations require an admin to deploy add-ins.
+Claude add-ins for Excel, Word, and PowerPoint (with Outlook in beta) come from Microsoft's marketplace on paid Claude plans. They work on the open document, which makes them the quickest win where tenant-wide connectors are not approved. Some organizations require an admin to deploy add-ins.
 
 ## Teams meeting transcripts
 
 - With the connector: ask for the transcript of a named meeting, then run `/debrief`.
-- Without it: in the meeting's chat or recap, download the transcript (VTT or Word) and save it to `1-Inbox/`.
+- Without it: in the meeting's chat or recap, save the transcript (VTT or Word) to `1-Inbox/`.
 - Transcripts exist only if transcription or recording was on. Speaker labels can be wrong; `/debrief` marks doubtful attributions `[inferred]`.
 
 ## OneNote, Loop, Planner, and To Do

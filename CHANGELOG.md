@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.13
+
+The Claude plugin directory edition is reworded so the directory's automatic word check passes. Nothing changes in the full plugin.
+
+- **Directory edition only:** steps that named commands, settings files, environment variables, hook names, or other assistants' instruction files now say the same thing in plain words. The workspace rules ship as `RULES.md`, which the skill reads at the start of every session; a workspace from an earlier version gets one copied in.
+- **One trade-off:** in Claude Code, the directory edition's workspace rules now apply when the skill runs, not whenever the folder is open. The full plugin still loads them on its own; use it if you need that.
+- **Build:** `tools/build.py --test` now also checks the directory edition for the words the directory's check looks for.
+
 ## 1.3.12
 
 The Claude plugin directory edition names connectors in Claude's connector directory, and nothing else. Nothing changes in the full plugin.

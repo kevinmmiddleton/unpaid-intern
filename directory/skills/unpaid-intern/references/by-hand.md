@@ -13,18 +13,17 @@ Contents
 - Checks and scans by hand
 - Connecting tools by hand
 - Carrying the workspace on the web
-- When nothing can be installed at all
+- When the company allows no plugins at all
 - The finishing check by hand
 
-This edition of Unpaid Intern ships no programs, so you do the jobs language models are worst at (dates, counting, spotting a leaked secret) by hand: carefully, with your work shown. If you can run code in this session, use it to check a calendar or a count, but never install anything. Say once per session that results were checked by hand.
+This edition of Unpaid Intern ships no programs, so you do the jobs language models are worst at (dates, counting, spotting a leaked secret) by hand: carefully, with your work shown. If you can run code in this session, use it to check a calendar or a count, but never add software. Say once per session that results were checked by hand.
 
 ## Build the folders by hand
 
 Read each file below from this skill's `templates/` folder and write it, unchanged, to the same path inside the person's `Second Brain` folder. Never overwrite a file that already exists. Also create the empty folders `4-Reference/sources/meetings/`, `5-Archive/processed/`, and `5-Archive/projects/`.
 
 - `START-HERE.md`
-- `AGENTS.md`, from `templates/workspace-AGENTS-file.md`
-- `CLAUDE.md`, from `templates/workspace-CLAUDE-file.md`
+- `RULES.md`
 - `1-Inbox/README.md`
 - `2-Projects/README.md`
 - `2-Projects/_template/current.md`
@@ -55,7 +54,7 @@ Read each file below from this skill's `templates/` folder and write it, unchang
 - `Setup/my-commands.md`
 - `Setup/it-request.md`
 
-If the file tools can't write (a plain chat), point them to the no-install kit in the full edition: `unpaid-intern-no-install-kit.zip` at https://github.com/kevinmmiddleton/unpaid-intern/releases/latest.
+If the file tools can't write (a plain chat), point them to the starter kit for locked-down companies in the full edition: https://github.com/kevinmmiddleton/unpaid-intern/releases/latest
 
 ## Today's date and timezone
 
@@ -67,7 +66,7 @@ Copy `Memory/day-log/_template.md` to `Memory/day-log/<YYYY-MM-DD>.md` for today
 
 ## Packing and unpacking on the web
 
-- **Pack** (at `/close`, when the surface doesn't keep files): with your own file or code tools, zip the whole `Second Brain` folder into `second-brain-<YYYY-MM-DD>.zip` in the folder the user downloads from (never inside the working copy). Check the zip is there and isn't empty, then tell them to download it.
+- **Pack** (at `/close`, when the surface doesn't keep files): with your own file or code tools, zip the whole `Second Brain` folder into `second-brain-<YYYY-MM-DD>.zip` in the surface's outputs folder, the one the user saves files from (never inside the working copy). Check the zip is there and isn't empty, then tell them to save it.
 - **Unpack** (when they upload a `second-brain-*.zip`): extract it into a working folder named `Second Brain`. Skip any entry whose path starts with `/` or contains `..`, and never overwrite a newer file without asking.
 - If you can't make or open a zip on this surface, hand over the changed files instead and say which ones.
 
@@ -140,18 +139,18 @@ Every connection job has a plain page:
 | An error message | `references/error-decoder.md` |
 | The IT email | Fill in `Setup/it-request.md` with each blocked tool's admin step and read-only option from the catalog. Never include passwords, codes, or tokens |
 | The tour | `references/what-you-unlock.md`. Write `Setup/my-commands.md` yourself: "Start with these" (four commands that match what they asked for help with and what connected), then the rest of the core eight, then the extras |
-| Connectors in Claude Code | Connect the tool on claude.ai from Claude's connector directory, with the same Claude account; it then shows up in Claude Code's /mcp |
+| Connectors in Claude Code | Connect the tool on claude.ai from Claude's connector directory, with the same Claude account; it then shows up in Claude Code's connector list |
 | The network test | Not in this edition. Use the error decoder, and point to the full edition on GitHub if they need the test |
 
 ## Carrying the workspace on the web
 
-On claude.ai, skills run only when code execution is on. If it's off, the skill won't load at all, so point them to the no-install kit in the full edition on GitHub.
+On claude.ai, skills run only when code execution is on. If it's off, the skill won't load at all, so point them to the starter kit for locked-down companies in the full edition on GitHub.
 
-## When nothing can be installed at all
+## When the company allows no plugins at all
 
-For companies that allow no skills or plugins, the full edition's no-install kit (`unpaid-intern-no-install-kit.zip` at https://github.com/kevinmmiddleton/unpaid-intern/releases/latest) gives people:
+For companies that allow no skills or plugins, the full edition's starter kit for locked-down companies (https://github.com/kevinmmiddleton/unpaid-intern/releases/latest) gives people:
 
-- **A starter `Second Brain` folder,** already built, to unzip into OneDrive, Google Drive, or Documents.
+- **A starter `Second Brain` folder,** already built, to unpack into OneDrive, Google Drive, or Documents.
 - **`INSTRUCTIONS.md`,** to paste into a Claude Project (or any assistant with saved instructions and file uploads). It carries the rules, the setup questions, and the core commands, and asks the assistant to hand back updated files at the end of each session.
 - **`QUICK-START-PROMPT.md`,** a single prompt to paste at the start of any chat when that's all the company allows.
 

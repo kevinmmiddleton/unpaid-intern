@@ -16,7 +16,7 @@ What I am asking for
 Data handling
 
 - Account: our company's <Team or Enterprise> workspace, not a personal account
-- Restricted data (customer records, credentials, HR, legal) stays out by policy
+- Restricted data (customer records, passwords, HR, legal) stays out by policy
 - Vendor setup and security documentation: <link>
 
 What you would need to do

@@ -49,7 +49,7 @@ Checked against vendor documentation in October 2026. Connect tools from Claude'
 |---|---|---|---|---|
 | Figma | Yes (in directory) | Not documented | Seat-based limits: view and collaborator seats get very few calls per month | Export PNG or PDF |
 | Miro | Yes (in directory) | One team per connection | Enterprise admin must enable it | Export PDF, image, or CSV |
-| Canva | Yes (in directory) | Not documented | Team admin on/off switch | Download PDF or PNG |
+| Canva | Yes (in directory) | Not documented | Team admin on/off switch | Export a PDF or PNG |
 | Lucid | Yes (in directory) | Yes, a read-only option | Team and Enterprise admin must enable it | Export PDF or PNG |
 
 For a second brain these are mostly read sources: pull the decisions, comments, and open questions from a board or file into the project page, and leave the design in the design tool.

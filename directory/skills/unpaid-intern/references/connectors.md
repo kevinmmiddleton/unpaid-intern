@@ -28,8 +28,8 @@ Landscape verified in October 2026. Connectors change monthly; confirm against t
 
 ## The plugin and the catalog
 
-- **The catalog** (`connectors/catalog.json`) is the single source of truth: 77 tools, each with how it connects, the admin step, the read-only option, the fallback, and the vendor guide. the connection steps in `references/by-hand.md` reads it; the playbooks explain it.
-- **The plugin build** pre-lists five connectors most offices use: Gmail, Google Calendar, Slack, Atlassian (Jira and Confluence), and Notion. The entries are the same ones Anthropic ships in its own plugins. After installing, they show as needing sign-in. Tell the user to sign in to the ones they use and ignore the rest; nothing connects until they sign in. Everything else (Asana, Linear, monday.com, ClickUp, Box, Microsoft 365, and the rest) comes from Claude's connector directory. In Claude Code, Gmail and Google Calendar come from the user's Claude account instead: connect them on claude.ai with the same account and they show up in `/mcp`.
+- **The catalog** (`connectors/catalog.md`) is the single source of truth: 77 tools, each with how it connects, the admin step, the read-only option, the fallback, and the vendor guide. The connection steps in `references/by-hand.md` read it; the playbooks explain it.
+- **The plugin build** pre-lists five connectors most offices use: Gmail, Google Calendar, Slack, Atlassian (Jira and Confluence), and Notion. The entries are the same ones Anthropic ships in its own plugins. Once the plugin is added, they show as needing sign-in. Tell the user to sign in to the ones they use and ignore the rest; nothing connects until they sign in. Everything else (Asana, Linear, monday.com, ClickUp, Box, Microsoft 365, and the rest) comes from Claude's connector directory. In Claude Code, Gmail and Google Calendar come from the user's Claude account instead: connect them on claude.ai with the same account and they show up in Claude Code's connector list.
 - **Microsoft 365, Google Drive, Zoom, and most others** are added from Claude's connector directory. Microsoft 365 is left out of the plugin on purpose: its sign-in is registered with each company's Microsoft tenant, so the directory is the reliable route. In Cowork, when a connector suggestion tool is available, use it to put a Connect button in front of the user.
 
 ## The routes, from best to fallback
@@ -40,7 +40,7 @@ Landscape verified in October 2026. Connectors change monthly; confirm against t
 | 2. Directory connector | A connector listed in Claude's directory (Microsoft 365, Google Workspace, Slack, Atlassian, Notion, and many more) | The user's work login; often a one-time admin approval | Read-only by default for many; check each tool's write settings |
 | 3. Not in the directory yet | A tool whose connector isn't in Claude's directory | Nothing this edition can set up: use routes 4 to 6, or ask IT | Check the directory again later; new connectors arrive often |
 | 4. Browser route | Claude in Chrome works inside pages the user is already logged into | A paid Claude plan, Chrome, and the extension allowed by IT | Higher prompt-injection risk; admins can block sites; slower |
-| 5. Office add-ins | Claude inside Excel, Word, PowerPoint, and Outlook | Installed from Microsoft's marketplace, sometimes deployed by an admin | Works on the open document, not the whole tenant |
+| 5. Office add-ins | Claude inside Excel, Word, PowerPoint, and Outlook | Added from Microsoft's marketplace, sometimes deployed by an admin | Works on the open document, not the whole tenant |
 | 6. Scheduled exports | The tool emails or saves a report into a folder the agent reads | A saved filter, report subscription, or export | Data is as fresh as the schedule; the integration that needs no integration |
 | 7. Automation bridge | Zapier, Make, or n8n exposes chosen actions as a connector | Approval for the bridge itself | Data passes through a third party; needs its own review |
 
@@ -99,9 +99,9 @@ What to look for in the tools most offices connect (names change, so read the li
 | Linear | create, update, and comment tools. |
 | Box, Dropbox | upload, delete, share |
 
-**In Claude Code:** the per-tool settings on claude.ai do not carry over to Claude Code sessions, so write tools can run without a prompt there. The Unpaid Intern plugin closes that gap with its ask-first hook (see `references/trust-and-safety.md`). Without the plugin, add `permissions.ask` rules for each write tool to `.claude/settings.local.json`, for example `"ask": ["mcp__slack__slack_send_message"]`.
+**In Claude Code:** the per-tool settings on claude.ai do not carry over to Claude Code sessions, so write tools can run without a prompt there. This edition has no automatic check to close that gap, so the "Ask first, every time" rule in SKILL.md carries it (see `references/trust-and-safety.md`). For a backstop, point the person to Claude Code's own permission settings, where each write tool can be set to ask first, or to the full edition on GitHub, which adds an automatic ask-first check.
 
-**In Codex:** the plugin's ask-first hook doesn't run there (Codex reports its "ask" as unsupported and lets the tool run). Set each connected tool to ask before writes with `default_tools_approval_mode = "writes"` in Codex's config; the exact lines are in step 3 of 5c in `references/setup.md`.
+**In Codex:** this edition is for Claude. For Codex, point the person to the full edition on GitHub, which covers Codex's own approval setting.
 
 Then add the row to the Connected tools table in `Setup/guardrail-profile.md`, with scope "read, ask first".
 
@@ -110,7 +110,7 @@ Then add the row to the Connected tools table in `Setup/guardrail-profile.md`, w
 - **Connector traffic comes from Anthropic's cloud,** not the user's computer. That is why servers behind a VPN fail, why vendor IP allowlists can block a connection without a clear error, and why some Microsoft tenants need Conditional Access adjusted for Anthropic's published IP range.
 - **Sign-in is per person.** After an admin approves the app, each person signs in and sees only what their own account can see.
 - **Some vendors meter it.** MCP calls can count against API limits, AI credits, or seat-based quotas (for example design tools with tight limits on viewer seats). If a connector stops partway through the day, check limits before debugging.
-- **Claude Code and Codex are the exception.** They connect from the user's own computer, so VPNs, company proxies, and traffic inspection matter there and not in the Claude apps. the error decoder, `references/error-decoder.md` tests the network from that computer. The usual fixes come from IT: a proxy address for `HTTPS_PROXY`, and the company root certificate for `NODE_EXTRA_CA_CERTS` (Claude Code) or `CODEX_CA_CERTIFICATE` (Codex).
+- **Claude Code is the exception.** It connects from the user's own computer, so VPNs, company proxies, and traffic inspection matter there and not in the Claude apps. The error decoder, `references/error-decoder.md`, explains what each network error means. The usual fixes come from IT: the company proxy address and the company root certificate, set up the way Claude Code's guide for company networks describes.
 - **Writes are a separate decision.** Several connectors ship with write tools off until an admin turns them on. Leave them off unless the guardrail profile says otherwise.
 
 ## Claude plan and admin rules
@@ -128,12 +128,12 @@ Skills need code execution turned on (Free, Pro, Max: in settings; Team and Ente
 
 ## Other assistants
 
-The workspace is plain files plus `AGENTS.md`, so it travels.
+The workspace is plain files, so it travels.
 
 - **ChatGPT:** built-in apps for Gmail, Google Calendar, Drive, Outlook, Teams, SharePoint, and Slack. Custom MCP servers through developer mode, which admins enable on business plans.
 - **Microsoft 365 Copilot:** reads Microsoft 365 natively. Outside tools come in through Copilot connectors, and Copilot Studio can add MCP tools.
 - **Gemini Enterprise:** connectors for Google and Microsoft sources, with custom MCP servers in preview.
-- **Coding agents** (Codex, Cursor, Copilot coding agent, Gemini CLI, Windsurf): open the workspace folder; they read `AGENTS.md`.
+- **Coding assistants** (Codex, Cursor, Copilot, Gemini, Windsurf): use the full edition on GitHub, which sets up the shared rules file they read.
 
 ## Asking IT
 
@@ -174,6 +174,6 @@ During daily work: say so in one line, name what is missing, and continue from f
 ## Keeping this current
 
 - Connect tools from Claude's connector directory.
-- Update `connectors/catalog.json` first, then the playbook. the connection steps in `references/by-hand.md` checks the catalog, and inside the plugin it checks that the plugin's connector list still matches.
+- Update `connectors/catalog.md` first, then the playbook. The connection steps in `references/by-hand.md` read the catalog, so the two must agree.
 - Connector details in the playbooks were checked against vendor documentation in October 2026. If one fails, check the vendor's current docs before assuming the user did something wrong.
 - When a correction is confirmed, update the playbook and note the date.

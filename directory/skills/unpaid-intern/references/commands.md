@@ -304,8 +304,8 @@ Plain-language triggers: "make me a 101 on...", "teach me this from zero", "help
    7. **Next.** Two or three next actions (a `/study` round on the same sources is a good last one) and a **Sources:** line naming every source.
 
    Each teaching section stays under about 150 words: one idea, short sentences, no pep talk.
-6. **Claims.** Every number, date, name, and status comes from a source. Quote a status row's next step and next checkpoint as separate facts, with the row's Updated date beside any status. Write dates as plain dates (2026-10-08) in the check-in and the lesson; add a weekday only after checking it on a written-out calendar. Name people, or say "their team"; never a guessed pronoun. Something you inferred gets "(my guess)" beside it, or stays out. Restricted data never goes in the file: no customer records, account numbers, phone numbers, credentials, or HR details.
-7. **Keep the record.** Add one line under Topics in `4-Reference/INDEX.md` (`- [<Topic> 101](learn/<slug>-101.md): the mix-up it stops`). Terms go in the glossary with the glossary steps in `references/by-hand.md`, as confirmed only when a source or the user confirms them; a common expansion no source gives ("pen test" for penetration test) goes on the open list with `--guess`, the way `/explain` does it. New names go on the "Still figuring out" list.
+6. **Claims.** Every number, date, name, and status comes from a source. Quote a status row's next step and next checkpoint as separate facts, with the row's Updated date beside any status. Write dates as plain dates (2026-10-08) in the check-in and the lesson; add a weekday only after checking it on a written-out calendar. Name people, or say "their team"; never a guessed pronoun. Something you inferred gets "(my guess)" beside it, or stays out. Restricted data never goes in the file: no customer records, account numbers, phone numbers, passwords, or HR details.
+7. **Keep the record.** Add one line under Topics in `4-Reference/INDEX.md` (`- [<Topic> 101](learn/<slug>-101.md): the mix-up it stops`). Terms go in the glossary with the glossary steps in `references/by-hand.md`, as confirmed only when a source or the user confirms them; a common expansion no source gives ("pen test" for penetration test) goes on the open list as a guess, the way `/explain` does it. New names go on the "Still figuring out" list.
 8. **Check it before handing it over.** Read the 30-second block on its own: if it needs the rest of the page to make sense, rewrite it. Check the quiz has exactly one right answer per question and the Answers section covers every question.
 9. **Hand it over.** Follow the finishing check in `references/by-hand.md` first: list the lesson and every other file you changed, and check any weekday in them. Then give the file's location and the 30-second version in chat. Offer `/study` on the same sources.
 
@@ -324,7 +324,7 @@ A manager-ready table in minutes, built from the same files that hold the follow
 
 ### /gofer
 
-The legwork on your plate: the cut, not the timeline. `/briefing` is the day in order; `/gofer` is what deserves attention, what's waiting on the user's call, and what can go. Start with the due list in `references/by-hand.md`, and show the calendar list behind every count and date window.
+The legwork on your plate: the cut, not the timeline. `/briefing` is the day in order; `/gofer` is what deserves attention, what's waiting on the user's call, and what can go. Start with the due list in `references/by-hand.md`, and show the calendar list behind every count and date range.
 
 Bring back finished work, not homework. Every item arrives with the recommendation already made, so the user's answer is yes or no. A line that sends the user off to figure something out means the legwork didn't get done.
 

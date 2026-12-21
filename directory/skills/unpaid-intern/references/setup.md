@@ -163,9 +163,9 @@ If they name their tools in their own words instead, match those words against `
 
 **5c. Connect, one at a time.** Go down the plan in order. One tool per message. If they ask what a connector is, answer in one sentence. Before the first tool, always say what each connection involves, in this one complete line: "For each tool: you sign in, I walk you through setting anything that could send or delete to ask first, and then I'll ask before one small test read."
 
-1. **Show the way in.** In Cowork, if a connector suggestion tool is available, search the connector directory for the tool and suggest it, so the person gets a Connect button instead of instructions. If the Unpaid Intern plugin is installed, the common tools are already listed under its connectors; tell them to ignore the ones they do not use. Otherwise give the plan's steps for that tool, numbered and short.
+1. **Show the way in.** In Cowork, if a connector suggestion tool is available, search the connector directory for the tool and suggest it, so the person gets a Connect button instead of instructions. If the Unpaid Intern plugin is added, the common tools are already listed under its connectors; tell them to ignore the ones they do not use. Otherwise give the plan's steps for that tool, numbered and short.
 2. **Wait for "done".** Do not stack the next tool on top.
-3. **Lock it down, by surface.** This edition has no ask-first hook, so in every surface you follow the "Ask first, every time" rule in SKILL.md, and the connector's own settings are the backstop. In Claude Code, the connector settings from claude.ai don't apply, so offer to add `permissions.ask` rules ("Locking it down" in `references/connectors.md`). In Cowork, claude.ai, and Claude Desktop, walk them through every tool that sends, posts, deletes, shares, creates, or changes, using the steps under "Locking it down". Add a row to the Connected tools table in `Setup/guardrail-profile.md`: the tool, how it connected, scope "read, ask first" (the shipped default), and today's date.
+3. **Lock it down, by surface.** This edition has no automatic ask-first check, so in every surface you follow the "Ask first, every time" rule in SKILL.md, and the connector's own settings are the backstop. In Claude Code, the connector settings from claude.ai don't apply, so point them to Claude Code's own permission settings to set each write tool to ask first ("Locking it down" in `references/connectors.md`). In Cowork, claude.ai, and Claude Desktop, walk them through every tool that sends, posts, deletes, shares, creates, or changes, using the steps under "Locking it down". Add a row to the Connected tools table in `Setup/guardrail-profile.md`: the tool, how it connected, scope "read, ask first" (the shipped default), and today's date.
 4. **Test it gently.** Every tool gets a test, including the last one. End the lock-down message with the question ("Okay if I do one small test read?") and wait for their "done" on the lock-down and a yes to the test, even if they okayed the test earlier, then do one harmless read that proves access without pulling much content: calendar, the titles of the next three meetings; mail, how many unread messages arrived today; chat, the names of three channels they are in; tracker, how many open items are assigned to them; wiki or files, the name of one recently edited page or file. Say what you found in one line.
 5. **Record it.** Set that tool's Status to `connected` in `Setup/connection-plan.md`.
 
@@ -251,17 +251,17 @@ Record the date and answer in `Setup/setup-profile.md`. If the user does not kno
 |---|---|---|
 | Cowork, in the Claude desktop app | Connect a folder the agent can read and write | Best experience. Scheduled tasks can run `/briefing` while the computer is awake and the desktop app is open (a task needs the app open to read local files) |
 | Claude Desktop chat (not Cowork) | Same as claude.ai on the web: a skill upload and a code sandbox | Files don't persist between chats; carry the workspace as a zip |
-| Claude Code | Run Claude Code in the workspace folder | Keep the workspace out of code repositories. `CLAUDE.md` imports `AGENTS.md` |
-| claude.ai on the web | Keep the workspace in a Project's files or in a packed zip. Each session, rebuild a working copy from the zip ("Packing and unpacking on the web" in `references/by-hand.md`) or from the Project files. At `/close`, pack a new zip into the folder the user downloads from, or copy changed files back into the Project | The code sandbox does not keep files between chats. This is the route for people whose company blocks desktop apps |
+| Claude Code | Open Claude Code in the workspace folder | Keep the workspace out of code repositories. `RULES.md` carries the workspace rules |
+| claude.ai on the web | Keep the workspace in a Project's files or in a packed zip. Each session, rebuild a working copy from the zip ("Packing and unpacking on the web" in `references/by-hand.md`) or from the Project files. At `/close`, pack a new zip into the surface's outputs folder for the user to save, or copy changed files back into the Project | The code sandbox does not keep files between chats. This is the route for people whose company blocks desktop apps |
 | Company-synced folder (OneDrive, Google Drive, Dropbox, Box) | Point the desktop app at the synced folder | Only with company approval. Inherits company retention and sharing |
-| Other agents (Codex, Cursor, GitHub Copilot, Gemini CLI, Windsurf) | Open the folder | `AGENTS.md` carries the rules. Gemini CLI needs `context.fileName` set to `AGENTS.md`; Aider needs `read: AGENTS.md` |
+| Other assistants (Codex, Cursor, GitHub Copilot, Gemini, Windsurf) | Open the folder | Use the full edition on GitHub, which sets up the shared rules file these assistants read |
 
 Rules for every option:
 
 - One workspace per person. `4-Reference/people.md` holds working notes that should not become a team document.
 - The team's tracker and wiki stay the system of record. The workspace points to them.
-- **Collisions:** some plugins and tools write their own `CLAUDE.md`, `memory/`, or `TASKS.md` into the current folder (for example a productivity plugin's start command). On Mac and Windows, `memory/` and `Memory/` are the same folder, so their files would mix with these. Run those tools in a different folder.
-- If the folder already has a `CLAUDE.md`, leave it alone. Add the line `@AGENTS.md` to it so Claude Code reads the workspace rules.
+- **Collisions:** some plugins and tools write their own instructions file, `memory/`, or `TASKS.md` into the current folder (for example a productivity plugin's start command). On Mac and Windows, `memory/` and `Memory/` are the same folder, so their files would mix with these. Use those tools in a different folder.
+- If the folder already has another tool's instructions file, leave it alone. `RULES.md` holds this workspace's rules either way.
 
 ## The first week
 

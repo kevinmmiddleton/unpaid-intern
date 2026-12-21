@@ -24,8 +24,7 @@ The layout borrows the folders most second-brain systems use (projects, areas, r
 ```
 Second Brain/
   START-HERE.md            owner, purpose, what's in each folder, next-session intent
-  AGENTS.md                standing rules for any agent
-  CLAUDE.md                one line: @AGENTS.md
+  RULES.md                 standing rules for the assistant
   1-Inbox/                 raw drops, never edited; README.md explains it
   2-Projects/
     README.md
@@ -185,7 +184,7 @@ Use it when a project spans many sessions, or when old handoff notes are startin
 
 | Layer | File | Changes |
 |---|---|---|
-| Stable instruction | `AGENTS.md` | Rarely |
+| Stable instruction | `RULES.md` | Rarely |
 | Current state | `2-Projects/<slug>/current.md` | Constantly |
 | Map | `2-Projects/<slug>/context-map.md` | When a pointer moves |
 | History | `2-Projects/<slug>/decisions.md` | Append only; history, not instructions |

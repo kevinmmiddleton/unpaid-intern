@@ -44,7 +44,7 @@ Packs are starting points. The user's answers override everything here.
 - **Briefing sections:** on-call and incident follow-ups, reviews waiting on the user, one-on-ones today with last notes, hiring loops.
 - **Connect first:** code host (read-only), tracker, then chat.
 - **Most-used commands:** `/prep` for one-on-ones, `/debrief` for incident reviews, `/decision` for architecture calls.
-- **Data cautions:** no secrets, credentials, or production data in the workspace; performance notes about people stay out (use the HR system).
+- **Data cautions:** no secrets, passwords, or production data in the workspace; performance notes about people stay out (use the HR system).
 
 ## Sales and account executive
 
@@ -143,6 +143,6 @@ Anthropic publishes role plugins for Claude and Claude Code. Verified names in O
 
 How they fit: this skill is the memory and the daily loop; role plugins are specialist procedures. Let a role plugin draft the forecast or the contract review; let this skill log the decision and the follow-ups.
 
-Watch for collisions. Some plugins create their own `CLAUDE.md`, memory folder, or task file when started. Run those start commands in a different folder, or skip them inside this workspace.
+Watch for collisions. Some plugins create their own instructions file, memory folder, or task file when started. Use those start commands in a different folder, or skip them inside this workspace.
 
-Treat any third-party plugin or skill as software: read it before installing it (see `references/trust-and-safety.md`).
+Treat any third-party plugin or skill as software: read it before adding it (see `references/trust-and-safety.md`).

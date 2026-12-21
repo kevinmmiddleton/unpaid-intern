@@ -37,6 +37,7 @@ Timezone: set in Setup/preferences.md
 | Meetings | [Memory/meetings.md](Memory/meetings.md) |
 | People and what they own | [4-Reference/people.md](4-Reference/people.md) |
 | Index of everything you know | [4-Reference/INDEX.md](4-Reference/INDEX.md) |
+| The rules your assistant follows | [RULES.md](RULES.md) |
 | Your preferences | [Setup/preferences.md](Setup/preferences.md) |
 | What the assistant may do | [Setup/guardrail-profile.md](Setup/guardrail-profile.md) |
 | Which tools are connected | [Setup/connection-plan.md](Setup/connection-plan.md) |

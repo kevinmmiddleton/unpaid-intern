@@ -2,7 +2,7 @@
 
 A free second brain for work. Hand it your meeting transcripts, docs, tickets, and email, and it hands back your morning briefing, prep for your next meeting, a status update ready to paste, and every follow-up with an owner and a date. It all lives in plain files you own. It does the legwork. You make the calls.
 
-This is the **Claude plugin directory edition**: the same intern, written entirely as instructions, with nothing to run. The full edition, with its helper programs, its ask-first safety hook, and versions for **Codex** and **ChatGPT**, is on GitHub: https://github.com/kevinmmiddleton/unpaid-intern
+This is the **Claude plugin directory edition**: the same intern, written entirely as instructions, with nothing to run. The full edition, with its helper programs, its automatic ask-first check, and versions for **Codex** and **ChatGPT**, is on GitHub: https://github.com/kevinmmiddleton/unpaid-intern
 
 ## Try it
 
@@ -16,14 +16,14 @@ More: `/who` for a name you don't know, `/capture` anytime, `/explain` for new j
 
 ## Where it works
 
-**Cowork**, **Claude Code**, **claude.ai**, and the **Claude** app. On claude.ai, skills need code execution turned on. Chats there don't keep files between sessions, so at the end of each one your intern packs your folder into a zip for you to download and upload next time.
+**Cowork**, **Claude Code**, **claude.ai**, and the **Claude** app. On claude.ai, skills need code execution turned on. Chats there don't keep files between sessions, so at the end of each one your intern packs your folder into a zip for you to save and bring back next time.
 
 ## How this edition differs from the full one
 
 | | Full edition (GitHub) | This edition |
 |---|---|---|
 | Dates, due lists, status tables, checks | Small helper programs do the math, tested by about 300 automatic checks | Claude does them by hand, showing its work, and says so once per session |
-| Asking before it sends, shares, or deletes | A rule, plus a hook in Claude Code that stops matching connector tools for your yes | The same rule, with no hook behind it. Set your connectors to ask first too; setup walks you through it |
+| Asking before it sends, shares, or deletes | A rule, plus an automatic check in Claude Code that stops matching connector tools for your yes | The same rule, with no automatic check behind it. Set your connectors to ask first too; setup walks you through it |
 | Connector network test | An optional check that your network can reach a connector | Not included; the error decoder still explains what an error means and who can fix it |
 | `/learn` 101 lessons | An interactive page with a quiz | A Markdown page with the quiz answers at the end |
 | Listed connectors | **Gmail**, **Google Calendar**, **Slack**, **Atlassian**, **Notion** | **Slack**, **Atlassian**, **Notion**. Connect **Gmail** and **Google Calendar** from Claude's own connector directory |

@@ -4,7 +4,7 @@ description: "Unpaid Intern runs a portable second brain for knowledge work: a p
 license: MIT
 compatibility: "Claude (claude.ai, Desktop, Cowork) and Claude Code. Needs a folder it can read and write for memory; connectors are optional. This is the directory edition: Markdown only, with nothing to run. Other assistants can share the workspace through the full edition."
 metadata:
-  version: "1.3.13"
+  version: "1.3.14"
   author: "Kevin Middleton"
   homepage: "https://middleton.io"
 ---

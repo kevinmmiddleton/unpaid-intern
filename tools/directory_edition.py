@@ -25,7 +25,7 @@ FULL = "https://github.com/kevinmmiddleton/unpaid-intern"
 
 TEMPLATE_RENAMES = {"AGENTS.md": "RULES.md"}      # the directory check flags agent file names; one rules file, read at session open
 SKIP_TEMPLATES = {"CLAUDE.md"}                  # only an import line for the agent file this edition renames
-EDITION_VERSION = "1.3.13"                      # floor for this edition's version; the full plugin's version wins once it is higher
+EDITION_VERSION = "1.3.14"                      # floor for this edition's version; the full plugin's version wins once it is higher
 SKIP_REFERENCES = {"scripts.md"}                # only about running the scripts
 REFERENCE_RENAMES = {"no-python.md": "by-hand.md"}
 
@@ -76,7 +76,10 @@ def files() -> dict[str, bytes]:
     for k in ("author", "homepage", "repository", "license", "keywords"):
         if k in cp:
             man[k] = cp[k]
-    man["icon"] = "./assets/icon.png"
+    # The directory lists Visionbort LLC as the publisher (Kevin, 2026-12-21).
+    if "author" in man:
+        man["author"] = {**man["author"], "name": "Visionbort LLC"}
+    man["icon"] = "./.claude-plugin/icon.png"
     for k in ("documentationUrl", "supportUrl", "privacyPolicyUrl"):
         if k in cp:
             man[k] = cp[k]
@@ -89,7 +92,7 @@ def files() -> dict[str, bytes]:
 
     put("README.md", (SRC / "README.md").read_text(encoding="utf-8"))
     out["LICENSE"] = (ROOT / "LICENSE").read_bytes()
-    out["assets/icon.png"] = (ROOT / "assets" / "brand" / "png" / "app-icon-1024.png").read_bytes()
+    out[".claude-plugin/icon.png"] = (ROOT / "assets" / "brand" / "png" / "app-icon-1024.png").read_bytes()
 
     for p in sorted((ROOT / "commands").glob("*.md")):
         put(f"commands/{p.name}", _edit(p.read_text(encoding="utf-8"), f"commands/{p.name}", COMMAND_EDITS.get(p.name, ())))
@@ -303,7 +306,7 @@ def lint(root: Path = OUT) -> list[str]:
                 problems.append(f".mcp.json {name}: needs a fixed https url and no command")
     problems += lint_servers(root)
     problems += lint_policy(root)
-    icon = root / man.get("icon", "./missing").lstrip("./")
+    icon = root / man.get("icon", "./missing").removeprefix("./")
     if not icon.is_file():
         problems.append("icon missing")
     return problems

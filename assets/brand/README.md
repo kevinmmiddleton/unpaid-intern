@@ -12,7 +12,7 @@ A pink brain in chunky glasses, with no eyes. It's the second brain, it did the 
 | `mark.svg` | The brain alone |
 | `mark-ink.svg`, `mark-paper.svg` | One-color line versions for light and dark backgrounds |
 | `wordmark-stacked.svg`, `wordmark-line.svg` | The name alone, stacked or on one line |
-| `app-icon.svg` | 512 x 512 rounded square on Highlighter yellow |
+| `app-icon.svg` | 512 x 512 rounded square on Brain Pink (#FF8FC1). Recruiter BFF owns the yellow tile |
 | `favicon.svg` | Simplified mark (fewer folds, heavier lines) for 16 to 64 pixels |
 | `social-card.svg` | 1200 x 630 card: the logo and "A second brain for work." (same as the link preview banner) |
 | `banners/` | The official banner in every size, each as SVG, PNG, and @2x PNG: `link-preview-1200x630` (LinkedIn link posts, Open Graph), `github-social-1280x640` (GitHub repo social preview), `wide-1600x900` (blog cover, X; everything sits inside a centered square, so square crops are safe), `square-1080x1080` (LinkedIn and Instagram feed), `portrait-1080x1350` (tall feed posts) |
